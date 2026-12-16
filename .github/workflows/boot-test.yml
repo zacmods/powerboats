@@ -97,9 +97,11 @@ jobs:
           ./gradlew ":$LOADER:classes" --console=plain -q
           mkdir -p "$LOADER/run"
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > "$LOADER/run/options.txt"
-          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
           sleep 2
           (timeout -k 30 1200 ./gradlew ":$LOADER:runClient" --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
+          # -noreset: Forge and NeoForge probe the display at startup; without it the virtual X server
+          # resets when that probe disconnects and loses its OpenGL modes.
           # Resource loading builds every entity renderer, so a broken boat renderer shows up here.
           for i in $(seq 1 540); do
             grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
