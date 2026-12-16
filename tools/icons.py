@@ -53,7 +53,7 @@ def icon(boxes, px_per=3.2):
     img[edge] = (28, 30, 36, 255)
     return Image.fromarray(img)
 
-d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src/main/resources/assets/powerboats/textures/item')
+d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'common/src/main/resources/assets/powerboats/textures/item')
 os.makedirs(d, exist_ok=True)
 for k, (n, b) in enumerate(BOATS.items()):
     ic = icon(b)

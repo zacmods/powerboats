@@ -1,4 +1,4 @@
-# Powerboats (Fabric, Minecraft 26.4)
+# Powerboats (Fabric, NeoForge and Forge, Minecraft 26.4)
 
 Fuel-powered boats for Minecraft: a runabout speedboat, a racing hydroplane, a water scooter and a cargo motorboat.
 By **ZacMods**. Published on CurseForge.
@@ -13,9 +13,13 @@ By **ZacMods**. Published on CurseForge.
    - Mac: in Finder press **Cmd + Shift + .** to show hidden folders.
    - Windows: it's visible by default.
    Click **Commit changes**.
-3. Open the **Actions** tab. A run called **build** starts automatically and takes about 3–6 minutes.
-4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-jar**.
-   Unzip it: inside is `powerboats-1.0.2+26.4.jar`. That's the mod.
+3. Open the **Actions** tab. A run called **build** starts automatically and takes about 5–10 minutes.
+4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-jars**.
+   Unzip it: inside are three jars, one per mod loader. Upload each to CurseForge/Modrinth as its own
+   file and tag it with its loader:
+   - `powerboats-fabric-1.0.2+26.4.jar`: Fabric
+   - `powerboats-neoforge-1.0.2+26.4.jar`: NeoForge
+   - `powerboats-forge-1.0.2+26.4.jar`: Forge
 
 If the Actions tab is empty, the `.github` folder didn't upload. Use **Add file → Create new file**, name it
 `.github/workflows/build.yml`, paste the contents of that file from this folder, and commit.
@@ -24,7 +28,13 @@ If the build fails (red X), open the run, click the failed **build** step, and c
 
 ## Requirements
 
-Minecraft 26.4, Fabric Loader 0.20.1 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), Java 25. Install it on both the client and the server.
+Minecraft 26.4 and Java 25, plus one of:
+
+- **Fabric:** Fabric Loader 0.20.1 or newer and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
+- **NeoForge:** NeoForge 26.4.0.0-beta or newer
+- **Forge:** Forge 67.0.5 or newer
+
+Install the jar for your loader on both the client and the server.
 
 ## License
 
@@ -32,18 +42,27 @@ MIT. See `LICENSE`.
 
 ## Project layout
 
-- `src/main/java/com/zacmods/powerboats/`: boats, engine/fuel logic and registration
-  - `PowerBoats.java`: the speed, handling and tank numbers for each boat are in the `*_SPEC` lines at the top
-  - `PowerBoatEngine.java`: thrust, drift, turning, fuel, sound, wake and fuel gauge
-- `src/client/java/com/zacmods/powerboats/client/`: rendering (`BoatModels.java` is generated)
-- `src/main/resources/`: textures, sounds, recipes, language file
+The mod is written once and packaged for three mod loaders. Almost all the code is shared; each loader
+folder only holds the few lines that hook it into that loader.
+
+- `common/`: the mod itself, used by every loader
+  - `src/main/java/com/zacmods/powerboats/`: boats, engine/fuel logic and what gets registered
+    - `PowerBoats.java`: the speed, handling and tank numbers for each boat are in the `*_SPEC` lines at the top
+    - `PowerBoatEngine.java`: thrust, drift, turning, fuel, sound, wake and fuel gauge
+    - `client/`: rendering and the cruise control key (`BoatModels.java` is generated)
+  - `src/main/resources/`: textures, sounds, recipes, language file
+- `fabric/`, `neoforge/`, `forge/`: each loader's entry point and mod info file
+  (`fabric.mod.json`, `neoforge.mods.toml`, `mods.toml`)
+- `gradle.properties`: the mod version and the Minecraft/loader versions, all in one place
 - `tools/`: Python scripts that generate the boat models and textures
   (`python3 tools/gen.py && python3 tools/icons.py`; they need Pillow and numpy).
   Edit `tools/boats.py` to reshape or recolor a boat.
 
 ## Building locally (optional)
 
-Install a Java 25 JDK, then run `./gradlew build` (or `gradlew.bat build` on Windows). The jar ends up in `build/libs/`.
+Install a Java 25 JDK, then run `./gradlew build` (or `gradlew.bat build` on Windows). The jars end up in
+`fabric/build/libs/`, `neoforge/build/libs/` and `forge/build/libs/`. To try the mod in a game, run
+`./gradlew :fabric:runClient` (or `:neoforge:runClient`, `:forge:runClient`).
 
 ## Minecraft versions
 
@@ -53,6 +72,8 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 |---|---|---|
 | 26.4 | `main` | `+26.4.jar` |
 | 26.3 | `26.3` | `+26.3.jar` |
+
+The `26.3` branch is Fabric-only; NeoForge and Forge versions start at 26.4.
 
 To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 

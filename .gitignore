@@ -41,3 +41,7 @@ replay_*.log
 
 # Python
 __pycache__/
+
+# loader run folders
+*/run/
+build-logic/.gradle/

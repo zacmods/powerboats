@@ -218,7 +218,7 @@ if __name__ == "__main__":
     for name, boxes in BOATS.items():
         uvs = pack(boxes)
         tex = make_texture(name, boxes, uvs)
-        tdir = f"{OUT}/src/main/resources/assets/powerboats/textures/entity/boat"
+        tdir = f"{OUT}/common/src/main/resources/assets/powerboats/textures/entity/boat"
         os.makedirs(tdir, exist_ok=True)
         tex.save(f"{tdir}/{name}.png")
         java_methods.append(java_method(camel(name), boxes, uvs))
@@ -226,7 +226,7 @@ if __name__ == "__main__":
         previews[name] = render(boxes, uvs, tex)
         os.makedirs(f"{OUT}/build/previews", exist_ok=True)
         previews[name].save(f"{OUT}/build/previews/{name}.png")
-    jdir = f"{OUT}/src/client/java/com/zacmods/powerboats/client"
+    jdir = f"{OUT}/common/src/main/java/com/zacmods/powerboats/client"
     os.makedirs(jdir, exist_ok=True)
     header = """package com.zacmods.powerboats.client;
 

@@ -1,5 +1,6 @@
-# Builds the mod every time you upload/push changes.
-# The finished .jar appears on the run's page under "Artifacts" as "powerboats-jar".
+# Builds the mod for all three loaders every time you upload/push changes.
+# The finished jars appear on the run's page under "Artifacts" as "powerboats-jars":
+# one each for Fabric, NeoForge and Forge.
 name: build
 on: [push, pull_request, workflow_dispatch]
 
@@ -18,10 +19,12 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build --stacktrace
-      - name: upload the mod jar
+      - name: upload the mod jars
         uses: actions/upload-artifact@v7
         with:
-          name: powerboats-jar
+          name: powerboats-jars
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            fabric/build/libs/*.jar
+            neoforge/build/libs/*.jar
+            forge/build/libs/*.jar
+            !**/*-sources.jar
