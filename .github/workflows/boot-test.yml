@@ -4,9 +4,12 @@ name: Boot test
 # loader, and fails if any of them crashes or reports a data or asset error for this mod. A successful
 # compile can't catch those: data files and registrations are only checked when the game starts.
 
+# Runs after the "build" workflow finishes successfully, so it can reuse that build's downloads
+# instead of every job fetching everything at once.
 on:
-  push:
-  pull_request:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
   workflow_dispatch:
 
 env:
@@ -16,12 +19,16 @@ jobs:
   server:
     name: server (${{ matrix.loader }})
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         loader: [fabric, neoforge, forge]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -61,12 +68,16 @@ jobs:
   client:
     name: client (${{ matrix.loader }})
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         loader: [fabric, neoforge, forge]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
