@@ -20,7 +20,9 @@ public class PowerBoatsFabric implements ModInitializer {
 		PowerBoats.registerDispenseBehaviorTypes((id, value) -> Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, id, value));
 		PowerBoats.registerEntityTypes((id, value) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, value));
 		PowerBoats.registerItems((id, value) -> Registry.register(BuiltInRegistries.ITEM, id, value));
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, PowerBoats.TAB_ID, PowerBoats.setUpTab(FabricCreativeModeTab.builder()).build());
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, PowerBoats.TAB_ID, PowerBoats.setUpTab(FabricCreativeModeTab.builder())
+				.displayItems((parameters, output) -> PowerBoats.items().forEach(output::accept))
+				.build());
 
 		ItemComponentTooltipProviderRegistry.addLast(PowerBoats.STORED_FUEL);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)

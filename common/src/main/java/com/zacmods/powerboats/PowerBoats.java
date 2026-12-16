@@ -114,14 +114,13 @@ public final class PowerBoats {
 	}
 
 	/**
-	 * Fills in the mod's creative tab. Each loader makes the builder (they differ in how), then
-	 * passes it through here.
+	 * Sets the mod's creative tab title and icon. Each loader makes the builder (they differ in
+	 * how) and adds the items itself, because plain Minecraft hides the type that receives them.
 	 */
 	public static CreativeModeTab.Builder setUpTab(CreativeModeTab.Builder builder) {
 		return builder
 				.title(Component.translatable("itemGroup.powerboats"))
-				.icon(() -> new ItemStack(RUNABOUT_ITEM))
-				.displayItems((parameters, output) -> items().forEach(output::accept));
+				.icon(() -> new ItemStack(RUNABOUT_ITEM));
 	}
 
 	/**

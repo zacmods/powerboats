@@ -47,7 +47,9 @@ public final class PowerBoatsForge {
 		event.register(Registries.DISPENSE_BEHAVIOR_TYPE, helper -> PowerBoats.registerDispenseBehaviorTypes(helper::register));
 		event.register(Registries.ENTITY_TYPE, helper -> PowerBoats.registerEntityTypes(helper::register));
 		event.register(Registries.ITEM, helper -> PowerBoats.registerItems(helper::register));
-		event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(PowerBoats.TAB_ID, PowerBoats.setUpTab(CreativeModeTab.builder()).build()));
+		event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(PowerBoats.TAB_ID, PowerBoats.setUpTab(CreativeModeTab.builder())
+				.displayItems((parameters, output) -> PowerBoats.items().forEach(output::accept))
+				.build()));
 	}
 
 	private static void addToVanillaTab(BuildCreativeModeTabContentsEvent event) {
