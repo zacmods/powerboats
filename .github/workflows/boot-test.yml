@@ -11,6 +11,10 @@ on:
     workflows: [build]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      loaders:
+        description: 'Loaders to test, as a JSON list'
+        default: '["fabric","neoforge","forge"]'
 
 env:
   MOD_ID: powerboats
@@ -24,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        loader: [fabric, neoforge, forge]
+        loader: ${{ fromJSON(inputs.loaders || '["fabric","neoforge","forge"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +77,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        loader: [fabric, neoforge, forge]
+        loader: ${{ fromJSON(inputs.loaders || '["fabric","neoforge","forge"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,7 +103,8 @@ jobs:
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > "$LOADER/run/options.txt"
           Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
           sleep 2
-          (timeout -k 30 1200 ./gradlew ":$LOADER:runClient" --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
+          echo "---- virtual display ----"; glxinfo -B 2>&1 | head -12 || true
+          (JAVA_TOOL_OPTIONS="-Dorg.lwjgl.util.Debug=true -Dorg.lwjgl.util.DebugLoader=true" timeout -k 30 1200 ./gradlew ":$LOADER:runClient" --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
           # -noreset: Forge and NeoForge probe the display at startup; without it the virtual X server
           # resets when that probe disconnects and loses its OpenGL modes.
           # Resource loading builds every entity renderer, so a broken boat renderer shows up here.
@@ -114,6 +119,9 @@ jobs:
           sleep 3
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
+          echo "---- graphics libraries loaded ----"
+          grep -E '\[LWJGL\]' client.log | grep -iE 'glfw|opengl|libGL|loaded|version' | head -30 || true
+          cat xvfb.log || true
           echo "---- checks ----"
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' client.log; then echo "Mixin error or crash"; exit 1; fi
