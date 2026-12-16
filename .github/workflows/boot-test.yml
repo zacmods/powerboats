@@ -90,11 +90,14 @@ jobs:
       - name: Install a virtual display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libegl1 libegl-mesa0 mesa-vulkan-drivers > /dev/null
       - name: Boot a client to the title screen
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # On 26.4, Forge and NeoForge open the game window through SDL3, whose default GLX path finds
+          # no usable mode on the virtual display. EGL works there. Real players' machines don't need this.
+          SDL_VIDEO_FORCE_EGL: '1'
           LOADER: ${{ matrix.loader }}
         run: |
           chmod +x gradlew
