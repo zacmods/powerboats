@@ -1,20 +1,14 @@
 name: Boot test
 
-# Starts the mod in a real dedicated server and a real client (on a virtual display), once for each
-# loader, and fails if any of them crashes or reports a data or asset error for this mod. A successful
+# Starts the mod in a real dedicated server and a real client (on a virtual display), and fails if
+# either crashes or reports a data or asset error for this mod. A successful
 # compile can't catch those: data files and registrations are only checked when the game starts.
 
-# Runs after the "build" workflow finishes successfully, so it can reuse that build's downloads
-# instead of every job fetching everything at once.
+# Runs on every push. (A "run after the build workflow" trigger would only fire from the default
+# branch's copy of this file, so on this branch it would never run.)
 on:
-  workflow_run:
-    workflows: [build]
-    types: [completed]
+  push:
   workflow_dispatch:
-    inputs:
-      loaders:
-        description: 'Loaders to test, as a JSON list'
-        default: '["fabric","neoforge","forge"]'
 
 env:
   MOD_ID: powerboats
@@ -23,16 +17,12 @@ jobs:
   server:
     name: server (${{ matrix.loader }})
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
-        loader: ${{ fromJSON(inputs.loaders || '["fabric","neoforge","forge"]') }}
+        loader: [neoforge]
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -72,16 +62,12 @@ jobs:
   client:
     name: client (${{ matrix.loader }})
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
-        loader: ${{ fromJSON(inputs.loaders || '["fabric","neoforge","forge"]') }}
+        loader: [neoforge]
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -95,7 +81,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
-          # On 26.4, Forge and NeoForge open the game window through SDL3, whose default GLX path finds
+          # Since 26.3, Forge and NeoForge open the game window through SDL3, whose default GLX path finds
           # no usable mode on the virtual display. EGL works there. Real players' machines don't need this.
           SDL_VIDEO_FORCE_EGL: '1'
           LOADER: ${{ matrix.loader }}

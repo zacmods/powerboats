@@ -4,9 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,6 +20,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,10 +88,6 @@ public final class PowerBoats {
 		registrar.register(id("stored_fuel"), STORED_FUEL);
 	}
 
-	public static void registerDispenseBehaviorTypes(Registrar<MapCodec<? extends DispenseBehavior>> registrar) {
-		registrar.register(id("place_power_boat"), PowerBoatDispenseBehavior.CODEC);
-	}
-
 	public static void registerEntityTypes(Registrar<EntityType<?>> registrar) {
 		RUNABOUT = boatType(registrar, "runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC), RUNABOUT_DROP);
 		HYDROPLANE = boatType(registrar, "hydroplane", item -> (type, level) -> new MotorBoat(type, level, item, HYDROPLANE_SPEC), HYDROPLANE_DROP);
@@ -106,6 +101,13 @@ public final class PowerBoats {
 		HYDROPLANE_ITEM = boatItem(registrar, "hydroplane", HYDROPLANE, HYDROPLANE_DROP);
 		JET_SKI_ITEM = boatItem(registrar, "jet_ski", JET_SKI, JET_SKI_DROP);
 		CARGO_MOTORBOAT_ITEM = boatItem(registrar, "cargo_motorboat", CARGO_MOTORBOAT, CARGO_DROP);
+	}
+
+	/** Lets dispensers place the boats. Call after {@link #registerItems}. */
+	public static void registerDispenserBehaviors() {
+		for (PowerBoatItem item : List.of(RUNABOUT_ITEM, HYDROPLANE_ITEM, JET_SKI_ITEM, CARGO_MOTORBOAT_ITEM)) {
+			DispenserBlock.registerBehavior(item, item.dispenseBehavior());
+		}
 	}
 
 	/** All the boat items, in creative-tab order. Call after {@link #registerItems}. */

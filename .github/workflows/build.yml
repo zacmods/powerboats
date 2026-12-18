@@ -1,6 +1,5 @@
-# Builds the mod for all three loaders every time you upload/push changes.
-# The finished jars appear on the run's page under "Artifacts" as "powerboats-jars":
-# one each for Fabric, NeoForge and Forge.
+# Builds the NeoForge jar every time you upload/push changes.
+# The finished jar appears on the run's page under "Artifacts" as "powerboats-neoforge-jar".
 name: build
 on: [push, pull_request, workflow_dispatch]
 
@@ -22,9 +21,7 @@ jobs:
       - name: upload the mod jars
         uses: actions/upload-artifact@v7
         with:
-          name: powerboats-jars
+          name: powerboats-neoforge-jar
           path: |
-            fabric/build/libs/*.jar
             neoforge/build/libs/*.jar
-            forge/build/libs/*.jar
             !**/*-sources.jar

@@ -3,7 +3,6 @@ package com.zacmods.powerboats.neoforge;
 import com.zacmods.powerboats.PowerBoats;
 import com.zacmods.powerboats.client.PowerBoatsClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -11,7 +10,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** NeoForge client entry point. Only loaded on the client. */
 @Mod(value = PowerBoats.MOD_ID, dist = Dist.CLIENT)
@@ -30,12 +28,9 @@ public class PowerBoatsNeoForgeClient {
 		}
 	}
 
-	/** Since 26.4 entity renderers live in a client registry, keyed by the entity type's id. */
-	private static void registerRenderers(RegisterEvent event) {
-		event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
-			for (PowerBoatsClient.BoatVisuals boat : PowerBoatsClient.boats()) {
-				helper.register(boat.id(), boat.renderer());
-			}
-		});
+	private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+		for (PowerBoatsClient.BoatVisuals boat : PowerBoatsClient.boats()) {
+			event.registerEntityRenderer(boat.type().get(), boat.renderer());
+		}
 	}
 }

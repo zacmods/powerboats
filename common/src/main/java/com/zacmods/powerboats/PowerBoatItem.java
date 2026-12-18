@@ -1,11 +1,15 @@
 package com.zacmods.powerboats;
 
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -18,8 +22,7 @@ public class PowerBoatItem extends BoatItem {
 	private final EntityType<? extends AbstractBoat> boatType;
 
 	public PowerBoatItem(EntityType<? extends AbstractBoat> boatType, Properties properties) {
-		// Since 26.4 the item's entity_data component picks the boat, and dispensing is data-driven.
-		super(properties.spawns(boatType).dispensed(PowerBoatDispenseBehavior.KEY));
+		super(boatType, properties);
 		this.boatType = boatType;
 	}
 
@@ -35,6 +38,19 @@ public class PowerBoatItem extends BoatItem {
 			giveFuelToNewBoat(level, player.getBoundingBox().inflate(8.0), this.boatType, stored.fuel());
 		}
 		return result;
+	}
+
+	/** Dispensers place powerboats like boats, and also hand over the stored fuel. */
+	public DispenseItemBehavior dispenseBehavior() {
+		BoatDispenseItemBehavior vanilla = new BoatDispenseItemBehavior(this.boatType);
+		return (BlockSource source, ItemStack stack) -> {
+			StoredFuel stored = stack.get(PowerBoats.STORED_FUEL);
+			ItemStack result = vanilla.dispense(source, stack);
+			if (stored != null) {
+				giveFuelToNewBoat(source.level(), AABB.ofSize(Vec3.atCenterOf(source.pos()), 6.0, 6.0, 6.0), this.boatType, stored.fuel());
+			}
+			return result;
+		};
 	}
 
 	/**

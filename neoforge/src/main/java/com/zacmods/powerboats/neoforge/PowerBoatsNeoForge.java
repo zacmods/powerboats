@@ -7,6 +7,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.tooltip.TooltipAppender;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public class PowerBoatsNeoForge {
 	public PowerBoatsNeoForge(IEventBus modBus) {
 		modBus.addListener(PowerBoatsNeoForge::register);
+		modBus.addListener(PowerBoatsNeoForge::commonSetup);
 		modBus.addListener(PowerBoatsNeoForge::addToVanillaTab);
 		modBus.addListener(PowerBoatsNeoForge::registerTooltips);
 		NeoForge.EVENT_BUS.addListener(PowerBoatsNeoForge::onRightClickItem);
@@ -31,12 +33,16 @@ public class PowerBoatsNeoForge {
 	private static void register(RegisterEvent event) {
 		event.register(Registries.SOUND_EVENT, helper -> PowerBoats.registerSounds(helper::register));
 		event.register(Registries.DATA_COMPONENT_TYPE, helper -> PowerBoats.registerDataComponents(helper::register));
-		event.register(Registries.DISPENSE_BEHAVIOR_TYPE, helper -> PowerBoats.registerDispenseBehaviorTypes(helper::register));
 		event.register(Registries.ENTITY_TYPE, helper -> PowerBoats.registerEntityTypes(helper::register));
 		event.register(Registries.ITEM, helper -> PowerBoats.registerItems(helper::register));
 		event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(PowerBoats.TAB_ID, PowerBoats.setUpTab(CreativeModeTab.builder())
 				.displayItems((parameters, output) -> PowerBoats.items().forEach(output::accept))
 				.build()));
+	}
+
+	/** The dispenser behaviour table isn't thread-safe, so fill it on the main thread. */
+	private static void commonSetup(FMLCommonSetupEvent event) {
+		event.enqueueWork(PowerBoats::registerDispenserBehaviors);
 	}
 
 	private static void addToVanillaTab(BuildCreativeModeTabContentsEvent event) {

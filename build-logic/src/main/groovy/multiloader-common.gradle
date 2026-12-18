@@ -1,4 +1,4 @@
-// Settings shared by every subproject (common, fabric, neoforge, forge).
+// Settings shared by both subprojects (common, neoforge).
 plugins {
 	id 'java-library'
 }
@@ -46,7 +46,6 @@ processResources {
 			'version'                      : version,
 			'minecraft_version'            : minecraft_version,
 			'minecraft_version_range'      : minecraft_version_range,
-			'fabric_loader_version'        : fabric_loader_version,
 			'mod_name'                     : mod_name,
 			'mod_author'                   : mod_author,
 			'mod_id'                       : mod_id,
@@ -54,12 +53,10 @@ processResources {
 			'description'                  : project.description,
 			'neoforge_version'             : neoforge_version,
 			'neoforge_loader_version_range': neoforge_loader_version_range,
-			'forge_version'                : forge_version,
-			'forge_loader_version_range'   : forge_loader_version_range,
 			'java_version'                 : java_version
 	]
 
-	filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'fabric.mod.json']) {
+	filesMatching(['META-INF/neoforge.mods.toml']) {
 		expand expandProps
 	}
 

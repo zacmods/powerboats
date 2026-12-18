@@ -2,21 +2,6 @@ pluginManagement {
 	repositories {
 		gradlePluginPortal()
 		mavenCentral()
-		exclusiveContent {
-			forRepository {
-				maven {
-					name = 'Fabric'
-					url = uri('https://maven.fabricmc.net')
-				}
-			}
-			filter {
-				includeGroupAndSubgroups('net.fabricmc')
-			}
-		}
-		maven {
-			name = 'Forge'
-			url = uri('https://maven.minecraftforge.net')
-		}
 	}
 }
 
@@ -27,6 +12,4 @@ plugins {
 rootProject.name = 'powerboats'
 includeBuild('build-logic')
 include('common')
-include('fabric')
 include('neoforge')
-include('forge')

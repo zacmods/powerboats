@@ -1,5 +1,5 @@
-// Settings for the loader subprojects (fabric, neoforge, forge): compile the shared code from
-// common/ into each loader's jar, together with that loader's own code.
+// Settings for the loader subproject (neoforge): compile the shared code from common/ into its
+// jar, together with the loader's own code.
 plugins {
 	id 'multiloader-common'
 }
