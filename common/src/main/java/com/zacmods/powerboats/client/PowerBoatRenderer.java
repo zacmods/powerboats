@@ -41,7 +41,7 @@ public class PowerBoatRenderer extends AbstractBoatRenderer {
 	@Override
 	protected void submitTypeAdditions(BoatRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords) {
 		if (!state.isUnderWater) {
-			submitNodeCollector.submitModel(this.waterMask, Unit.INSTANCE, poseStack, this.texture, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+			submitNodeCollector.submitModel(this.waterMask, Unit.INSTANCE, poseStack, this.texture, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
 		}
 	}
 }

@@ -23,7 +23,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 public final class PowerBoatsClient {
 	/** Cruise control on/off. Defaults to K; can be changed under Options > Controls > Key Binds. */
 	public static final KeyMapping CRUISE_KEY =
-			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, KeyMapping.Category.MISC);
+			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.Category.MISC);
 
 	private PowerBoatsClient() {
 	}
