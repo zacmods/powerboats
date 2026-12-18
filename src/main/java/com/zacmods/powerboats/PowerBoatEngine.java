@@ -2,7 +2,6 @@ package com.zacmods.powerboats;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -315,7 +314,7 @@ public final class PowerBoatEngine {
 			return null;
 		}
 		Level level = this.boat.level();
-		int burn = fuelValue(stack);
+		int burn = fuelValue(level, stack);
 		if (burn <= 0) {
 			return null;
 		}
@@ -347,9 +346,9 @@ public final class PowerBoatEngine {
 
 	/**
 	 * How much fuel an item adds, in furnace burn ticks. Matches the vanilla furnace for the common
-	 * fuels; anything else a furnace accepts (it has the cooking fuel component) counts as a little.
+	 * fuels; anything else a furnace accepts (the level's fuel values list it) counts as a little.
 	 */
-	private static int fuelValue(ItemStack stack) {
+	private static int fuelValue(Level level, ItemStack stack) {
 		if (stack.is(Items.LAVA_BUCKET)) {
 			return 20000;
 		}
@@ -365,7 +364,7 @@ public final class PowerBoatEngine {
 		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
 			return 1600;
 		}
-		if (!stack.has(DataComponents.COOKING_FUEL)) {
+		if (!level.fuelValues().isFuel(stack)) {
 			return 0;
 		}
 		if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS)) {
