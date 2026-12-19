@@ -15,7 +15,7 @@ By **ZacMods**. Published on CurseForge.
    Click **Commit changes**.
 3. Open the **Actions** tab. A run called **build** starts automatically and takes about 5–10 minutes.
 4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-jars**.
-   Unzip it: inside are three jars, one per mod loader. Upload each to CurseForge/Modrinth as its own
+   Unzip it: inside are three jars, one per mod loader. Upload each to CurseForge as its own
    file and tag it with its loader:
    - `powerboats-fabric-1.0.2+26.4.jar`: Fabric
    - `powerboats-neoforge-1.0.2+26.4.jar`: NeoForge
@@ -68,13 +68,13 @@ Install a Java 25 JDK, then run `./gradlew build` (or `gradlew.bat build` on Win
 
 Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
 
-| Minecraft | Branch | Jar name ends in |
-|---|---|---|
-| 26.4 | `main` | `+26.4.jar` |
-| 26.3 | `26.3` | `+26.3.jar` |
+| Minecraft | Fabric | NeoForge | Forge |
+|---|---|---|---|
+| 26.4 | `main` (or `multiloader`) | `multiloader` | `multiloader` |
+| 26.3 | `26.3` | `neoforge-26.3` | none |
+| 26.2 | `26.2` | `neoforge-26.2` | none |
+| 26.1 | `26.1` | `neoforge-26.1` | none |
 
-The `26.3` branch is Fabric-only; NeoForge and Forge versions start at 26.4.
+To build another version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 
-To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
-
-When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge/Modrinth.
+When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge.
