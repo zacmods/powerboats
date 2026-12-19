@@ -15,7 +15,7 @@ By **ZacMods**. Published on CurseForge.
    Click **Commit changes**.
 3. Open the **Actions** tab. A run called **build** starts automatically and takes about 5–10 minutes.
 4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-neoforge-jar**.
-   Unzip it: inside is `powerboats-neoforge-1.0.2+26.2.jar`. Upload it to CurseForge/Modrinth tagged as NeoForge.
+   Unzip it: inside is `powerboats-neoforge-1.0.2+26.2.jar`. Upload it to CurseForge tagged as NeoForge.
 
 If the Actions tab is empty, the `.github` folder didn't upload. Use **Add file → Create new file**, name it
 `.github/workflows/build.yml`, paste the contents of that file from this folder, and commit.
