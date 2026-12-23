@@ -1,4 +1,4 @@
-// Settings for the loader subproject (neoforge): compile the shared code from common/ into its
+// Settings for the loader subproject (forge): compile the shared code from common/ into its
 // jar, together with the loader's own code.
 plugins {
 	id 'multiloader-common'
