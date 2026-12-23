@@ -1,5 +1,5 @@
-# Builds the NeoForge jar every time you upload/push changes.
-# The finished jar appears on the run's page under "Artifacts" as "powerboats-neoforge-jar".
+# Builds the Forge jar every time you upload/push changes.
+# The finished jar appears on the run's page under "Artifacts" as "powerboats-forge-jar".
 name: build
 on: [push, pull_request, workflow_dispatch]
 
@@ -21,7 +21,7 @@ jobs:
       - name: upload the mod jars
         uses: actions/upload-artifact@v7
         with:
-          name: powerboats-neoforge-jar
+          name: powerboats-forge-jar
           path: |
-            neoforge/build/libs/*.jar
+            forge/build/libs/*.jar
             !**/*-sources.jar
