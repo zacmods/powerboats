@@ -11,12 +11,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 
 public class PowerBoatsClient implements ClientModInitializer {
 	/** Cruise control on/off. Defaults to K; can be changed under Options > Controls > Key Binds. */
 	public static final KeyMapping CRUISE_KEY = KeyBindingHelper.registerKeyBinding(
-			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.Category.MISC));
+			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.CATEGORY_MISC));
 
 	@Override
 	public void onInitializeClient() {
@@ -35,12 +35,12 @@ public class PowerBoatsClient implements ClientModInitializer {
 	}
 
 	/** Registers a boat's model, its own water mask, and the renderer that draws both. */
-	private static void register(EntityType<? extends AbstractBoat> type, String name,
+	private static void register(EntityType<? extends Boat> type, String name,
 			EntityModelLayerRegistry.TexturedModelDataProvider model, EntityModelLayerRegistry.TexturedModelDataProvider mask) {
 		ModelLayerLocation modelLayer = new ModelLayerLocation(PowerBoats.id("boat/" + name), "main");
 		ModelLayerLocation maskLayer = new ModelLayerLocation(PowerBoats.id("boat/" + name), "water_mask");
 		EntityModelLayerRegistry.registerModelLayer(modelLayer, model);
 		EntityModelLayerRegistry.registerModelLayer(maskLayer, mask);
-		EntityRendererRegistry.register(type, context -> new PowerBoatRenderer(context, modelLayer, maskLayer));
+		EntityRendererRegistry.register(type, context -> new PowerBoatRenderer(context, name, modelLayer, maskLayer));
 	}
 }

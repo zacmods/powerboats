@@ -1,71 +1,99 @@
 package com.zacmods.powerboats;
 
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import java.util.List;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
-import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A powerboat item. Placing it works exactly like a vanilla boat; afterwards, if the item
- * carried fuel from a broken boat, that fuel goes into the boat that was just placed.
+ * A powerboat item. Placing it works like a vanilla boat. If the item carried fuel from a broken
+ * boat, the placed boat gets that fuel instead of a new boat's starter fuel.
+ *
+ * <p>On 1.21.1 the vanilla boat item can only place vanilla boats (it picks a wood type, not an
+ * entity type), so this item does the placing itself, with the same checks.
  */
-public class PowerBoatItem extends BoatItem {
-	private final EntityType<? extends AbstractBoat> boatType;
+public class PowerBoatItem extends Item {
+	private final EntityType<? extends Boat> boatType;
 
-	public PowerBoatItem(EntityType<? extends AbstractBoat> boatType, Properties properties) {
-		super(boatType, properties);
+	public PowerBoatItem(EntityType<? extends Boat> boatType, Properties properties) {
+		super(properties);
 		this.boatType = boatType;
 	}
 
+	public EntityType<? extends Boat> boatType() {
+		return this.boatType;
+	}
+
 	@Override
-	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		StoredFuel stored = player.getItemInHand(hand).get(PowerBoats.STORED_FUEL);
-		InteractionResult result = super.use(level, player, hand);
-		if (stored != null && !level.isClientSide() && result.consumesAction()) {
-			giveFuelToNewBoat(level, player.getBoundingBox().inflate(8.0), this.boatType, stored.fuel());
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		HitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
+		if (hit.getType() != HitResult.Type.BLOCK) {
+			return InteractionResultHolder.pass(stack);
 		}
-		return result;
-	}
 
-	/** Dispensers place powerboats like boats, and also hand over the stored fuel. */
-	public DispenseItemBehavior dispenseBehavior() {
-		BoatDispenseItemBehavior vanilla = new BoatDispenseItemBehavior(this.boatType);
-		return (BlockSource source, ItemStack stack) -> {
-			StoredFuel stored = stack.get(PowerBoats.STORED_FUEL);
-			ItemStack result = vanilla.dispense(source, stack);
-			if (stored != null) {
-				giveFuelToNewBoat(source.level(), AABB.ofSize(Vec3.atCenterOf(source.pos()), 6.0, 6.0, 6.0), this.boatType, stored.fuel());
-			}
-			return result;
-		};
-	}
-
-	/**
-	 * A boat placed this tick hasn't ticked yet (tickCount 0); that's the one that came from
-	 * this item. Give it the stored fuel instead of a new boat's starter fuel.
-	 */
-	private static void giveFuelToNewBoat(Level level, AABB area, EntityType<?> type, int fuel) {
-		AbstractBoat newest = null;
-		double best = Double.MAX_VALUE;
-		Vec3 centre = area.getCenter();
-		for (AbstractBoat boat : level.getEntitiesOfClass(AbstractBoat.class, area, b -> b.getType() == type && b.tickCount == 0)) {
-			double distance = boat.position().distanceToSqr(centre);
-			if (distance < best) {
-				best = distance;
-				newest = boat;
+		// Don't place a boat while looking through something the player is standing in, such as another boat.
+		Vec3 view = player.getViewVector(1.0F);
+		List<Entity> nearby = level.getEntities(player, player.getBoundingBox().expandTowards(view.scale(5.0)).inflate(1.0),
+				EntitySelector.NO_SPECTATORS.and(Entity::isPickable));
+		Vec3 eye = player.getEyePosition();
+		for (Entity entity : nearby) {
+			if (entity.getBoundingBox().inflate(entity.getPickRadius()).contains(eye)) {
+				return InteractionResultHolder.pass(stack);
 			}
 		}
-		if (newest instanceof PowerBoat powerBoat) {
-			powerBoat.setFuel(fuel);
+
+		Boat boat = this.boatType.create(level);
+		if (boat == null) {
+			return InteractionResultHolder.fail(stack);
+		}
+		Vec3 at = hit.getLocation();
+		boat.setPos(at.x, at.y, at.z);
+		boat.setYRot(player.getYRot());
+		if (!level.noCollision(boat, boat.getBoundingBox())) {
+			return InteractionResultHolder.fail(stack);
+		}
+
+		if (level instanceof ServerLevel serverLevel) {
+			prepare(boat, serverLevel, stack, player);
+			serverLevel.addFreshEntity(boat);
+			serverLevel.gameEvent(player, GameEvent.ENTITY_PLACE, at);
+			stack.consume(1, player);
+		}
+		player.awardStat(Stats.ITEM_USED.get(this));
+		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+	}
+
+	/** Copies the item's custom name and entity data onto a new boat, and any fuel the item carried. */
+	static void prepare(Boat boat, ServerLevel level, ItemStack stack, Player player) {
+		EntityType.<Boat>createDefaultStackConfig(level, stack, player).accept(boat);
+		StoredFuel stored = stack.get(PowerBoats.STORED_FUEL);
+		if (stored != null && boat instanceof PowerBoat powerBoat) {
+			powerBoat.setFuel(stored.fuel());
+		}
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		StoredFuel stored = stack.get(PowerBoats.STORED_FUEL);
+		if (stored != null) {
+			stored.addToTooltip(tooltip::add);
 		}
 	}
 }

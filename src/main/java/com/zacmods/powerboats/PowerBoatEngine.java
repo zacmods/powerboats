@@ -16,10 +16,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +38,7 @@ public final class PowerBoatEngine {
 	/** Vanilla adds 0.04 per tick when rowing; full throttle is that plus the engine. */
 	private static final double ROWING_THRUST = 0.04 / 0.9;
 
-	private final AbstractBoat boat;
+	private final Boat boat;
 	private final PowerBoat power;
 
 	private boolean inputLeft;
@@ -60,7 +61,7 @@ public final class PowerBoatEngine {
 	private boolean lastDown;
 	private int holdTicks;
 
-	public PowerBoatEngine(AbstractBoat boat, PowerBoat power) {
+	public PowerBoatEngine(Boat boat, PowerBoat power) {
 		this.boat = boat;
 		this.power = power;
 	}
@@ -346,7 +347,7 @@ public final class PowerBoatEngine {
 
 	/**
 	 * How much fuel an item adds, in furnace burn ticks. Matches the vanilla furnace for the common
-	 * fuels; anything else a furnace accepts (the level's fuel values list it) counts as a little.
+	 * fuels; anything else a furnace accepts counts as a little.
 	 */
 	private static int fuelValue(Level level, ItemStack stack) {
 		if (stack.is(Items.LAVA_BUCKET)) {
@@ -364,7 +365,7 @@ public final class PowerBoatEngine {
 		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
 			return 1600;
 		}
-		if (!level.fuelValues().isFuel(stack)) {
+		if (!AbstractFurnaceBlockEntity.isFuel(stack)) {
 			return 0;
 		}
 		if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS)) {
@@ -421,9 +422,9 @@ public final class PowerBoatEngine {
 
 	/**
 	 * True on the side that moves the boat: the driver's own client, or the server when no player
-	 * is driving. (Newer versions have a vanilla method for this; 1.21.11 checks it by hand.)
+	 * is driving. (Checked by hand so it works the same on every version.)
 	 */
-	public static boolean isAuthority(AbstractBoat boat) {
+	public static boolean isAuthority(Boat boat) {
 		if (boat.getControllingPassenger() instanceof Player player) {
 			return player.isLocalPlayer();
 		}
