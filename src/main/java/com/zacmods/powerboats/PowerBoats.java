@@ -118,7 +118,9 @@ public class PowerBoats implements ModInitializer {
 						.sized(1.375F, 0.5625F)
 						.eyeHeight(0.5625F)
 						.clientTrackingRange(10)
-						.build(id.toString()));
+						// Fabric API's build() skips the vanilla data-fixer lookup, which on 1.21.1 logs
+						// "No data fixer registered" as an error for every modded entity type.
+						.build());
 		PowerBoatItem item = Registry.register(BuiltInRegistries.ITEM, id, new PowerBoatItem(type, new Item.Properties().stacksTo(1)));
 		dropItem.item = item;
 		DispenserBlock.registerBehavior(item, new PowerBoatDispenseBehavior(type));
