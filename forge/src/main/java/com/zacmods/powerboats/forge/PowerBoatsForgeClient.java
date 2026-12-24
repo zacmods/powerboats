@@ -4,19 +4,28 @@ import com.zacmods.powerboats.client.PowerBoatsClient;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.eventbus.api.IEventBus;
 
 /** Forge client setup. Only called on the client, so client classes are never loaded on a server. */
 final class PowerBoatsForgeClient {
 	private PowerBoatsForgeClient() {
 	}
 
-	static void init(BusGroup modBus) {
-		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(PowerBoatsClient.CRUISE_KEY));
-		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> PowerBoatsClient.onEndClientTick(Minecraft.getInstance()));
-		EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(PowerBoatsForgeClient::registerLayers);
-		EntityRenderersEvent.RegisterRenderers.BUS.addListener(PowerBoatsForgeClient::registerRenderers);
+	static void init(IEventBus modBus) {
+		modBus.addListener(PowerBoatsForgeClient::registerKeys);
+		modBus.addListener(PowerBoatsForgeClient::registerLayers);
+		modBus.addListener(PowerBoatsForgeClient::registerRenderers);
+		MinecraftForge.EVENT_BUS.addListener(PowerBoatsForgeClient::onClientTick);
+	}
+
+	private static void registerKeys(RegisterKeyMappingsEvent event) {
+		event.register(PowerBoatsClient.CRUISE_KEY);
+	}
+
+	private static void onClientTick(TickEvent.ClientTickEvent.Post event) {
+		PowerBoatsClient.onEndClientTick(Minecraft.getInstance());
 	}
 
 	private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

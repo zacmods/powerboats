@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,15 +17,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -37,12 +36,14 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	/** Two chests' worth of slots (a vanilla chest boat has 27). */
 	public static final int HOLD_SIZE = 54;
 
+	private final Supplier<Item> dropItem;
 	private final BoatSpec spec;
 	private final PowerBoatEngine engine;
 	private NonNullList<ItemStack> hold;
 
 	public CargoMotorBoat(EntityType<? extends ChestBoat> type, Level level, Supplier<Item> dropItem, BoatSpec spec) {
-		super(type, level, dropItem);
+		super(type, level);
+		this.dropItem = dropItem;
 		this.spec = spec;
 		this.engine = new PowerBoatEngine(this, this);
 		this.setFuel(spec.starterFuel());
@@ -52,6 +53,12 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_FUEL, 0);
+	}
+
+	/** The powerboat item, not a wooden boat (on 1.21.1 vanilla picks the drop by wood type). */
+	@Override
+	public Item getDropItem() {
+		return this.dropItem.get();
 	}
 
 	@Override
@@ -125,26 +132,26 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 
 	/** Same as vanilla, but the dropped item keeps the boat's fuel. */
 	@Override
-	public void destroy(ServerLevel level, Item dropItem) {
-		this.kill(level);
-		if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+	public void destroy(Item dropItem) {
+		this.kill();
+		if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			ItemStack stack = new ItemStack(dropItem);
 			stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
 			stack.set(PowerBoats.STORED_FUEL, new StoredFuel(this.getFuel(), this.spec.tankSize()));
-			this.spawnAtLocation(level, stack);
+			this.spawnAtLocation(stack);
 		}
 	}
 
 	@Override
-	protected void addAdditionalSaveData(ValueOutput output) {
-		super.addAdditionalSaveData(output);
-		output.putInt("PowerboatFuel", this.getFuel());
+	protected void addAdditionalSaveData(CompoundTag tag) {
+		super.addAdditionalSaveData(tag);
+		tag.putInt("PowerboatFuel", this.getFuel());
 	}
 
 	@Override
-	protected void readAdditionalSaveData(ValueInput input) {
-		super.readAdditionalSaveData(input);
-		this.setFuel(input.getIntOr("PowerboatFuel", 0));
+	protected void readAdditionalSaveData(CompoundTag tag) {
+		super.readAdditionalSaveData(tag);
+		this.setFuel(tag.getInt("PowerboatFuel"));
 	}
 
 	// ---- 54-slot hold: replaces the vanilla chest boat's 27-slot inventory ----

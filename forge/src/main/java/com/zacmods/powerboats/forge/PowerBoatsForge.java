@@ -1,20 +1,16 @@
 package com.zacmods.powerboats.forge;
 
-import java.util.List;
-
 import com.zacmods.powerboats.PowerBoats;
-import com.zacmods.powerboats.StoredFuel;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -24,18 +20,18 @@ import net.minecraftforge.registries.RegisterEvent;
 /**
  * Forge entry point. Forge only accepts new game objects during its RegisterEvent, which fires
  * once per registry in vanilla order (sounds, then entity types, then items, ...).
+ *
+ * <p>Forge 52 (1.21.1) uses the older event bus: mod-loading events go on the mod's bus, game
+ * events on {@link MinecraftForge#EVENT_BUS}. The stored-fuel tooltip comes from the item itself.
  */
 @Mod(PowerBoats.MOD_ID)
 public final class PowerBoatsForge {
 	public PowerBoatsForge(FMLJavaModLoadingContext context) {
-		BusGroup modBus = context.getModBusGroup();
-		RegisterEvent.getBus(modBus).addListener(PowerBoatsForge::register);
-		FMLCommonSetupEvent.getBus(modBus).addListener(PowerBoatsForge::commonSetup);
-		BuildCreativeModeTabContentsEvent.BUS.addListener(PowerBoatsForge::addToVanillaTab);
-		ItemTooltipEvent.BUS.addListener(PowerBoatsForge::addFuelTooltip);
-		PlayerInteractEvent.RightClickItem.BUS.addListener(event -> {
-			return onRightClickItem(event);
-		});
+		IEventBus modBus = context.getModEventBus();
+		modBus.addListener(PowerBoatsForge::register);
+		modBus.addListener(PowerBoatsForge::commonSetup);
+		modBus.addListener(PowerBoatsForge::addToVanillaTab);
+		MinecraftForge.EVENT_BUS.addListener(PowerBoatsForge::onRightClickItem);
 
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			PowerBoatsForgeClient.init(modBus);
@@ -66,24 +62,11 @@ public final class PowerBoatsForge {
 		}
 	}
 
-	/** Fuel left in a broken boat's item, shown right under the item's name like on Fabric. */
-	private static void addFuelTooltip(ItemTooltipEvent event) {
-		StoredFuel stored = event.getItemStack().get(PowerBoats.STORED_FUEL);
-		if (stored != null) {
-			List<Component> lines = event.getToolTip();
-			int[] at = {Math.min(1, lines.size())};
-			// Forge 1.21.11's tooltip event has no context; the fuel line doesn't need one.
-			stored.addToTooltip(Item.TooltipContext.EMPTY, line -> lines.add(at[0]++, line), event.getFlags(), event.getItemStack());
-		}
-	}
-
-	/** Returning true stops the click (Forge's way of cancelling). */
-	private static boolean onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+	private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
 		InteractionResult result = PowerBoats.onUseItem(event.getEntity(), event.getHand());
 		if (result != null) {
 			event.setCancellationResult(result);
-			return true;
+			event.setCanceled(true);
 		}
-		return false;
 	}
 }
