@@ -26,10 +26,6 @@ public class PowerBoatItem extends BoatItem {
 		this.boatType = boatType;
 	}
 
-	public EntityType<? extends AbstractBoat> boatType() {
-		return this.boatType;
-	}
-
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		StoredFuel stored = player.getItemInHand(hand).get(PowerBoats.STORED_FUEL);
@@ -57,7 +53,7 @@ public class PowerBoatItem extends BoatItem {
 	 * A boat placed this tick hasn't ticked yet (tickCount 0); that's the one that came from
 	 * this item. Give it the stored fuel instead of a new boat's starter fuel.
 	 */
-	static void giveFuelToNewBoat(Level level, AABB area, EntityType<?> type, int fuel) {
+	private static void giveFuelToNewBoat(Level level, AABB area, EntityType<?> type, int fuel) {
 		AbstractBoat newest = null;
 		double best = Double.MAX_VALUE;
 		Vec3 centre = area.getCenter();

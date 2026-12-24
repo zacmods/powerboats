@@ -66,7 +66,7 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 
 	@Override
 	public boolean isEngineAuthority() {
-		return this.isLocalInstanceAuthoritative();
+		return PowerBoatEngine.isAuthority(this);
 	}
 
 	@Override
@@ -76,7 +76,7 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 
 	@Override
 	public void setFuel(int fuel) {
-		this.entityData.set(DATA_FUEL, Math.clamp(fuel, 0, this.spec.tankSize()));
+		this.entityData.set(DATA_FUEL, Mth.clamp(fuel, 0, this.spec.tankSize()));
 	}
 
 	@Override
@@ -118,9 +118,9 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	}
 
 	@Override
-	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+	public InteractionResult interact(Player player, InteractionHand hand) {
 		InteractionResult refuel = this.engine.tryRefuel(player, hand);
-		return refuel != null ? refuel : super.interact(player, hand, location);
+		return refuel != null ? refuel : super.interact(player, hand);
 	}
 
 	/** Same as vanilla, but the dropped item keeps the boat's fuel. */

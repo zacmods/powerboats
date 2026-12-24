@@ -4,6 +4,9 @@ plugins {
 }
 
 minecraft {
+	// 1.21.11 is obfuscated: compile against Mojang's names.
+	mappings channel: 'official', version: minecraft_version
+
 	runs {
 		configureEach {
 			workingDir = layout.projectDirectory.dir('run')

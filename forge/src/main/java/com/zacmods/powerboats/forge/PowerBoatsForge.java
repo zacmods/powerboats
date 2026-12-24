@@ -72,7 +72,8 @@ public final class PowerBoatsForge {
 		if (stored != null) {
 			List<Component> lines = event.getToolTip();
 			int[] at = {Math.min(1, lines.size())};
-			stored.addToTooltip(event.getContext(), line -> lines.add(at[0]++, line), event.getFlags(), event.getItemStack());
+			// Forge 1.21.11's tooltip event has no context; the fuel line doesn't need one.
+			stored.addToTooltip(Item.TooltipContext.EMPTY, line -> lines.add(at[0]++, line), event.getFlags(), event.getItemStack());
 		}
 	}
 
