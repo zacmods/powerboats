@@ -52,11 +52,12 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | Minecraft | Fabric | NeoForge | Forge |
 |---|---|---|---|
 | 26.4 | `main` (or `multiloader`) | `multiloader` | `multiloader` |
-| 26.3 | `26.3` | `neoforge-26.3` | none |
-| 26.2 | `26.2` | `neoforge-26.2` | none |
-| 26.1 | `26.1` | `neoforge-26.1` | none |
-| 1.21.11 | `1.21.11` | `neoforge-1.21.11` | none |
-| 1.21.1 | `1.21.1` | `neoforge-1.21.1` | none |
+| 26.3 | `26.3` | `neoforge-26.3` | `forge-26.3` |
+| 26.2 | `26.2` | `neoforge-26.2` | `forge-26.2` |
+| 26.1 | `26.1` | `neoforge-26.1` | `forge-26.1` |
+| 1.21.11 | `1.21.11` | `neoforge-1.21.11` | `forge-1.21.11` |
+| 1.21.1 | `1.21.1` | `neoforge-1.21.1` | `forge-1.21.1` |
+| 1.20.1 | `1.20.1` | none | `forge-1.20.1` |
 
 To build another version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 
