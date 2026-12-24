@@ -2,13 +2,13 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
 	"pattern": [
-		"CPC",
+		" G ",
 		"IFI",
 		"PBP"
 	],
 	"key": {
-		"C": {
-			"item": "minecraft:chest"
+		"G": {
+			"item": "minecraft:glass_pane"
 		},
 		"I": {
 			"item": "minecraft:iron_ingot"
@@ -24,7 +24,7 @@
 		}
 	},
 	"result": {
-		"id": "powerboats:cargo_motorboat",
+		"item": "powerboats:runabout",
 		"count": 1
 	}
 }

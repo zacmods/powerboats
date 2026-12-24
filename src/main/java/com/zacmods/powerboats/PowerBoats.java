@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -39,8 +38,6 @@ public class PowerBoats implements ModInitializer {
 	public static final BoatSpec CARGO_SPEC = new BoatSpec(1, 0.65, 0.40, -0.20F, 0.40, 24000, 0.7F, 0.75F, 1.7);
 
 	public static SoundEvent ENGINE_SOUND;
-	/** Fuel kept on a powerboat item after its boat was broken. */
-	public static DataComponentType<StoredFuel> STORED_FUEL;
 
 	public static EntityType<MotorBoat> RUNABOUT;
 	public static EntityType<MotorBoat> HYDROPLANE;
@@ -53,7 +50,7 @@ public class PowerBoats implements ModInitializer {
 	public static PowerBoatItem CARGO_MOTORBOAT_ITEM;
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	@Override
@@ -61,22 +58,20 @@ public class PowerBoats implements ModInitializer {
 		ResourceLocation engineId = id("engine");
 		ENGINE_SOUND = Registry.register(BuiltInRegistries.SOUND_EVENT, engineId, SoundEvent.createVariableRangeEvent(engineId));
 
-		STORED_FUEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("stored_fuel"),
-				DataComponentType.<StoredFuel>builder().persistent(StoredFuel.CODEC).networkSynchronized(StoredFuel.STREAM_CODEC).build());
 
-		Registered<MotorBoat> runabout = registerBoat("runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC));
+		Registered<MotorBoat> runabout = registerBoat("runabout", "boat", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC));
 		RUNABOUT = runabout.type();
 		RUNABOUT_ITEM = runabout.item();
 
-		Registered<MotorBoat> hydroplane = registerBoat("hydroplane", item -> (type, level) -> new MotorBoat(type, level, item, HYDROPLANE_SPEC));
+		Registered<MotorBoat> hydroplane = registerBoat("hydroplane", "boat", item -> (type, level) -> new MotorBoat(type, level, item, HYDROPLANE_SPEC));
 		HYDROPLANE = hydroplane.type();
 		HYDROPLANE_ITEM = hydroplane.item();
 
-		Registered<MotorBoat> jetSki = registerBoat("jet_ski", item -> (type, level) -> new MotorBoat(type, level, item, JET_SKI_SPEC));
+		Registered<MotorBoat> jetSki = registerBoat("jet_ski", "boat", item -> (type, level) -> new MotorBoat(type, level, item, JET_SKI_SPEC));
 		JET_SKI = jetSki.type();
 		JET_SKI_ITEM = jetSki.item();
 
-		Registered<CargoMotorBoat> cargo = registerBoat("cargo_motorboat", item -> (type, level) -> new CargoMotorBoat(type, level, item, CARGO_SPEC));
+		Registered<CargoMotorBoat> cargo = registerBoat("cargo_motorboat", "chest_boat", item -> (type, level) -> new CargoMotorBoat(type, level, item, CARGO_SPEC));
 		CARGO_MOTORBOAT = cargo.type();
 		CARGO_MOTORBOAT_ITEM = cargo.item();
 
@@ -108,7 +103,12 @@ public class PowerBoats implements ModInitializer {
 	private record Registered<T extends Boat>(EntityType<T> type, PowerBoatItem item) {
 	}
 
-	private static <T extends Boat> Registered<T> registerBoat(String name, Function<Supplier<Item>, EntityType.EntityFactory<T>> factory) {
+	/**
+	 * @param vanillaName the vanilla boat this one saves like. The name given to {@code build} is only
+	 *                    used to look the entity up in the data fixer, which logs "No data fixer
+	 *                    registered" as an error for any modded name, so look up the vanilla boat.
+	 */
+	private static <T extends Boat> Registered<T> registerBoat(String name, String vanillaName, Function<Supplier<Item>, EntityType.EntityFactory<T>> factory) {
 		ResourceLocation id = id(name);
 
 		// The entity needs to know its item (what it drops) before the item exists.
@@ -116,11 +116,8 @@ public class PowerBoats implements ModInitializer {
 		EntityType<T> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, id,
 				EntityType.Builder.of(factory.apply(dropItem), MobCategory.MISC)
 						.sized(1.375F, 0.5625F)
-						.eyeHeight(0.5625F)
 						.clientTrackingRange(10)
-						// Fabric API's build() skips the vanilla data-fixer lookup, which on 1.21.1 logs
-						// "No data fixer registered" as an error for every modded entity type.
-						.build());
+						.build(new ResourceLocation(vanillaName).toString()));
 		PowerBoatItem item = Registry.register(BuiltInRegistries.ITEM, id, new PowerBoatItem(type, new Item.Properties().stacksTo(1)));
 		dropItem.item = item;
 		DispenserBlock.registerBehavior(item, new PowerBoatDispenseBehavior(type));
