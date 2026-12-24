@@ -5,9 +5,9 @@ import com.zacmods.powerboats.PowerBoat;
 import com.zacmods.powerboats.PowerBoats;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.world.entity.EntityType;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 
 public class PowerBoatsClient implements ClientModInitializer {
 	/** Cruise control on/off. Defaults to K; can be changed under Options > Controls > Key Binds. */
-	public static final KeyMapping CRUISE_KEY = KeyMappingHelper.registerKeyMapping(
+	public static final KeyMapping CRUISE_KEY = KeyBindingHelper.registerKeyBinding(
 			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.Category.MISC));
 
 	@Override
@@ -36,11 +36,11 @@ public class PowerBoatsClient implements ClientModInitializer {
 
 	/** Registers a boat's model, its own water mask, and the renderer that draws both. */
 	private static void register(EntityType<? extends AbstractBoat> type, String name,
-			ModelLayerRegistry.TexturedLayerDefinitionProvider model, ModelLayerRegistry.TexturedLayerDefinitionProvider mask) {
+			EntityModelLayerRegistry.TexturedModelDataProvider model, EntityModelLayerRegistry.TexturedModelDataProvider mask) {
 		ModelLayerLocation modelLayer = new ModelLayerLocation(PowerBoats.id("boat/" + name), "main");
 		ModelLayerLocation maskLayer = new ModelLayerLocation(PowerBoats.id("boat/" + name), "water_mask");
-		ModelLayerRegistry.registerModelLayer(modelLayer, model);
-		ModelLayerRegistry.registerModelLayer(maskLayer, mask);
+		EntityModelLayerRegistry.registerModelLayer(modelLayer, model);
+		EntityModelLayerRegistry.registerModelLayer(maskLayer, mask);
 		EntityRendererRegistry.register(type, context -> new PowerBoatRenderer(context, modelLayer, maskLayer));
 	}
 }

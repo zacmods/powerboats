@@ -274,7 +274,7 @@ public final class PowerBoatEngine {
 		if (this.boat.getControllingPassenger() instanceof Player player && player.isLocalPlayer()) {
 			if (++this.hudTimer >= 5) {
 				this.hudTimer = 0;
-				player.sendOverlayMessage(this.gauge(spec));
+				player.displayClientMessage(this.gauge(spec), true);
 			}
 		}
 	}
@@ -322,7 +322,7 @@ public final class PowerBoatEngine {
 		BoatSpec spec = this.power.spec();
 		if (this.power.getFuel() >= spec.tankSize()) {
 			if (!level.isClientSide()) {
-				player.sendOverlayMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW));
+				player.displayClientMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW), true);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -339,7 +339,7 @@ public final class PowerBoatEngine {
 			}
 			this.boat.playSound(lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
 			int percent = Math.round(100.0F * this.power.getFuel() / spec.tankSize());
-			player.sendOverlayMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN));
+			player.displayClientMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -417,6 +417,17 @@ public final class PowerBoatEngine {
 			}
 		}
 		return vanilla;
+	}
+
+	/**
+	 * True on the side that moves the boat: the driver's own client, or the server when no player
+	 * is driving. (Newer versions have a vanilla method for this; 1.21.11 checks it by hand.)
+	 */
+	public static boolean isAuthority(AbstractBoat boat) {
+		if (boat.getControllingPassenger() instanceof Player player) {
+			return player.isLocalPlayer();
+		}
+		return !boat.level().isClientSide();
 	}
 
 	public boolean isOnWater() {

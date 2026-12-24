@@ -5,10 +5,10 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
+import net.fabricmc.fabric.api.item.v1.ComponentTooltipAppenderRegistry;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +65,7 @@ public class PowerBoats implements ModInitializer {
 
 		STORED_FUEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("stored_fuel"),
 				DataComponentType.<StoredFuel>builder().persistent(StoredFuel.CODEC).networkSynchronized(StoredFuel.STREAM_CODEC).build());
-		ItemComponentTooltipProviderRegistry.addLast(STORED_FUEL);
+		ComponentTooltipAppenderRegistry.addLast(STORED_FUEL);
 
 		Registered<MotorBoat> runabout = registerBoat("runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC));
 		RUNABOUT = runabout.type();
@@ -85,14 +85,14 @@ public class PowerBoats implements ModInitializer {
 
 		List<Item> items = List.of(RUNABOUT_ITEM, HYDROPLANE_ITEM, JET_SKI_ITEM, CARGO_MOTORBOAT_ITEM);
 
-		CreativeModeTab tab = FabricCreativeModeTab.builder()
+		CreativeModeTab tab = FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup.powerboats"))
 				.icon(() -> new ItemStack(RUNABOUT_ITEM))
 				.displayItems((parameters, output) -> items.forEach(output::accept))
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("powerboats"), tab);
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-				.register(output -> items.forEach(output::accept));
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+				.register(entries -> items.forEach(entries::accept));
 
 		// While driving, right-click with fuel in hand to top up the tank without getting out.
 		UseItemCallback.EVENT.register((player, level, hand) -> {
