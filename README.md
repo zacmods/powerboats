@@ -1,4 +1,4 @@
-# Powerboats (NeoForge, Minecraft 26.1)
+# Powerboats (NeoForge, Minecraft 1.21.11)
 
 Fuel-powered boats for Minecraft: a runabout speedboat, a racing hydroplane, a water scooter and a cargo motorboat.
 By **ZacMods**. Published on CurseForge.
@@ -15,7 +15,7 @@ By **ZacMods**. Published on CurseForge.
    Click **Commit changes**.
 3. Open the **Actions** tab. A run called **build** starts automatically and takes about 5–10 minutes.
 4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-neoforge-jar**.
-   Unzip it: inside is `powerboats-neoforge-1.0.2+26.1.jar`. Upload it to CurseForge tagged as NeoForge.
+   Unzip it: inside is `powerboats-neoforge-1.0.2+1.21.11.jar`. Upload it to CurseForge tagged as NeoForge.
 
 If the Actions tab is empty, the `.github` folder didn't upload. Use **Add file → Create new file**, name it
 `.github/workflows/build.yml`, paste the contents of that file from this folder, and commit.
@@ -24,7 +24,7 @@ If the build fails (red X), open the run, click the failed **build** step, and c
 
 ## Requirements
 
-Minecraft 26.1.2 and Java 25, with NeoForge 26.1.2.130 or newer.
+Minecraft 1.21.11 and Java 21, with NeoForge 21.11.42 or newer.
 
 Install the jar on both the client and the server.
 

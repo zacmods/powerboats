@@ -133,7 +133,7 @@ public final class PowerBoatEngine {
 			// correction towards it, never more than full throttle.
 			double hold = this.cruiseTarget * (1.0 / 0.9 - 1.0);
 			double push = hold + 0.5 * (this.cruiseTarget - forward);
-			forward += Math.clamp(push, 0.0, spec.thrust() + ROWING_THRUST);
+			forward += Mth.clamp(push, 0.0, spec.thrust() + ROWING_THRUST);
 		} else if (this.inputUp && !this.inputDown) {
 			forward += spec.thrust();
 		} else if (this.inputDown && !this.inputUp) {
@@ -204,7 +204,7 @@ public final class PowerBoatEngine {
 		this.lastZ = z;
 
 		BoatSpec spec = this.power.spec();
-		float ratio = (float) Math.clamp(this.speed / spec.topSpeed(), 0.0, 1.0);
+		float ratio = (float) Mth.clamp(this.speed / spec.topSpeed(), 0.0, 1.0);
 		boolean driven = this.boat.getControllingPassenger() instanceof Player;
 		Level level = this.boat.level();
 
@@ -274,7 +274,7 @@ public final class PowerBoatEngine {
 		if (this.boat.getControllingPassenger() instanceof Player player && player.isLocalPlayer()) {
 			if (++this.hudTimer >= 5) {
 				this.hudTimer = 0;
-				player.sendOverlayMessage(this.gauge(spec));
+				player.displayClientMessage(this.gauge(spec), true);
 			}
 		}
 	}
@@ -284,7 +284,7 @@ public final class PowerBoatEngine {
 		if (fuel <= 0) {
 			return Component.translatable("hud.powerboats.out_of_fuel").withStyle(ChatFormatting.RED);
 		}
-		int bars = Math.clamp(Mth.ceil(10.0 * fuel / spec.tankSize()), 1, 10);
+		int bars = Mth.clamp(Mth.ceil(10.0 * fuel / spec.tankSize()), 1, 10);
 		ChatFormatting color = bars <= 2 ? ChatFormatting.RED : bars <= 5 ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
 		MutableComponent text = Component.translatable("hud.powerboats.fuel").withStyle(ChatFormatting.GRAY);
 		text.append(Component.literal(" "));
@@ -322,7 +322,7 @@ public final class PowerBoatEngine {
 		BoatSpec spec = this.power.spec();
 		if (this.power.getFuel() >= spec.tankSize()) {
 			if (!level.isClientSide()) {
-				player.sendOverlayMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW));
+				player.displayClientMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW), true);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -339,7 +339,7 @@ public final class PowerBoatEngine {
 			}
 			this.boat.playSound(lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
 			int percent = Math.round(100.0F * this.power.getFuel() / spec.tankSize());
-			player.sendOverlayMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN));
+			player.displayClientMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -417,6 +417,17 @@ public final class PowerBoatEngine {
 			}
 		}
 		return vanilla;
+	}
+
+	/**
+	 * True on the side that moves the boat: the driver's own client, or the server when no player
+	 * is driving. (Newer versions have a vanilla method for this; 1.21.11 checks it by hand.)
+	 */
+	public static boolean isAuthority(AbstractBoat boat) {
+		if (boat.getControllingPassenger() instanceof Player player) {
+			return player.isLocalPlayer();
+		}
+		return !boat.level().isClientSide();
 	}
 
 	public boolean isOnWater() {
