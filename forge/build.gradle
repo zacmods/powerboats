@@ -1,10 +1,11 @@
 plugins {
 	id 'multiloader-loader'
 	id 'net.minecraftforge.gradle'
+	id 'net.minecraftforge.renamer'
 }
 
 minecraft {
-	// 1.21.1 is obfuscated: compile against Mojang's names.
+	// 1.20.1 is obfuscated: compile against Mojang's names.
 	mappings channel: 'official', version: minecraft_version
 
 	runs {
@@ -27,6 +28,19 @@ repositories {
 
 dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+// Forge 1.20.1 runs mods with SRG names, so the jar to ship is the renamed one. The plain jar
+// (Mojang names) is kept as '-unobfuscated' and isn't uploaded.
+tasks.named('jar', Jar) {
+	archiveClassifier = 'unobfuscated'
+}
+renamer.mappings.from minecraft.dependency.toSrgFile
+renamer.classes(tasks.named('jar', Jar)) {
+	archiveClassifier = ''
+}
+tasks.named('assemble') {
+	dependsOn('renameJar')
 }
 
 // mcgradleconventions loader attribute

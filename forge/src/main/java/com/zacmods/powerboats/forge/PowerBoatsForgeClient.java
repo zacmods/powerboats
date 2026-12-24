@@ -24,8 +24,10 @@ final class PowerBoatsForgeClient {
 		event.register(PowerBoatsClient.CRUISE_KEY);
 	}
 
-	private static void onClientTick(TickEvent.ClientTickEvent.Post event) {
-		PowerBoatsClient.onEndClientTick(Minecraft.getInstance());
+	private static void onClientTick(TickEvent.ClientTickEvent event) {
+		if (event.phase == TickEvent.Phase.END) {
+			PowerBoatsClient.onEndClientTick(Minecraft.getInstance());
+		}
 	}
 
 	private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

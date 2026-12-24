@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.vehicle.Boat;
 
 /**
- * Draws a whole powerboat model (every part in {@link BoatModels}). On 1.21.1 the vanilla boat
+ * Draws a whole powerboat model (every part in {@link BoatModels}). On 1.20.1 the vanilla boat
  * model only draws a fixed list of rowboat parts, which would leave out the windshields, motors,
  * bows and seats. Motorboats have no paddles, so there is nothing to animate.
  */
@@ -23,7 +23,7 @@ public class PowerBoatModel extends EntityModel<Boat> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
-		this.root.render(poseStack, buffer, light, overlay, color);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
+		this.root.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
 	}
 }

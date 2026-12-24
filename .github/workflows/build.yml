@@ -25,3 +25,4 @@ jobs:
           path: |
             forge/build/libs/*.jar
             !**/*-sources.jar
+            !**/*-unobfuscated.jar

@@ -1,8 +1,8 @@
 package com.zacmods.powerboats;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * Dispensers place powerboats onto water in front of them, like vanilla boats, and hand over any
  * fuel the item carried. Anywhere else the item is just dropped, as with vanilla boats.
  *
- * <p>On 1.21.1 vanilla's boat dispenser behaviour can only make vanilla boats, so this places them itself.
+ * <p>On 1.20.1 vanilla's boat dispenser behaviour can only make vanilla boats, so this places them itself.
  */
 public final class PowerBoatDispenseBehavior extends DefaultDispenseItemBehavior {
 	private final DefaultDispenseItemBehavior dropItem = new DefaultDispenseItemBehavior();
@@ -28,15 +28,15 @@ public final class PowerBoatDispenseBehavior extends DefaultDispenseItemBehavior
 
 	@Override
 	protected ItemStack execute(BlockSource source, ItemStack stack) {
-		Direction facing = source.state().getValue(DispenserBlock.FACING);
-		ServerLevel level = source.level();
-		Vec3 centre = source.center();
+		Direction facing = source.getBlockState().getValue(DispenserBlock.FACING);
+		ServerLevel level = source.getLevel();
+		Vec3 centre = new Vec3(source.x(), source.y(), source.z());
 		double reach = 0.5625 + this.boatType.getWidth() / 2.0;
 		double x = centre.x() + facing.getStepX() * reach;
 		double y = centre.y() + facing.getStepY() * 1.125;
 		double z = centre.z() + facing.getStepZ() * reach;
 
-		BlockPos front = source.pos().relative(facing);
+		BlockPos front = source.getPos().relative(facing);
 		double lift;
 		if (level.getFluidState(front).is(FluidTags.WATER)) {
 			lift = 1.0;
@@ -60,6 +60,6 @@ public final class PowerBoatDispenseBehavior extends DefaultDispenseItemBehavior
 
 	@Override
 	protected void playSound(BlockSource source) {
-		source.level().levelEvent(1000, source.pos(), 0);
+		source.getLevel().levelEvent(1000, source.getPos(), 0);
 	}
 }
