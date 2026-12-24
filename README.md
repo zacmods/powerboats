@@ -55,7 +55,7 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | 26.3 | `26.3` | `neoforge-26.3` | none |
 | 26.2 | `26.2` | `neoforge-26.2` | none |
 | 26.1 | `26.1` | `neoforge-26.1` | none |
-| 1.21.11 | `1.21.11` | none | none |
+| 1.21.11 | `1.21.11` | `neoforge-1.21.11` | none |
 | 1.21.1 | `1.21.1` | `neoforge-1.21.1` | none |
 
 To build another version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
