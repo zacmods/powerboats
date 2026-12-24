@@ -9,9 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.tooltip.TooltipAppender;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -25,7 +23,6 @@ public class PowerBoatsNeoForge {
 		modBus.addListener(PowerBoatsNeoForge::register);
 		modBus.addListener(PowerBoatsNeoForge::commonSetup);
 		modBus.addListener(PowerBoatsNeoForge::addToVanillaTab);
-		modBus.addListener(PowerBoatsNeoForge::registerTooltips);
 		NeoForge.EVENT_BUS.addListener(PowerBoatsNeoForge::onRightClickItem);
 		PowerBoats.logLoaded("NeoForge");
 	}
@@ -49,10 +46,6 @@ public class PowerBoatsNeoForge {
 		if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
 			PowerBoats.items().forEach(event::accept);
 		}
-	}
-
-	private static void registerTooltips(RegisterTooltipAppendersEvent event) {
-		event.registerComponentAppenderAfterAll(PowerBoats.STORED_FUEL, TooltipAppender.createComponentAppender(PowerBoats.STORED_FUEL));
 	}
 
 	private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {

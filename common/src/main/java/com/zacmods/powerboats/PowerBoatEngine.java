@@ -16,10 +16,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +38,7 @@ public final class PowerBoatEngine {
 	/** Vanilla adds 0.04 per tick when rowing; full throttle is that plus the engine. */
 	private static final double ROWING_THRUST = 0.04 / 0.9;
 
-	private final AbstractBoat boat;
+	private final Boat boat;
 	private final PowerBoat power;
 
 	private boolean inputLeft;
@@ -60,7 +61,7 @@ public final class PowerBoatEngine {
 	private boolean lastDown;
 	private int holdTicks;
 
-	public PowerBoatEngine(AbstractBoat boat, PowerBoat power) {
+	public PowerBoatEngine(Boat boat, PowerBoat power) {
 		this.boat = boat;
 		this.power = power;
 	}
@@ -133,7 +134,7 @@ public final class PowerBoatEngine {
 			// correction towards it, never more than full throttle.
 			double hold = this.cruiseTarget * (1.0 / 0.9 - 1.0);
 			double push = hold + 0.5 * (this.cruiseTarget - forward);
-			forward += Math.clamp(push, 0.0, spec.thrust() + ROWING_THRUST);
+			forward += Mth.clamp(push, 0.0, spec.thrust() + ROWING_THRUST);
 		} else if (this.inputUp && !this.inputDown) {
 			forward += spec.thrust();
 		} else if (this.inputDown && !this.inputUp) {
@@ -204,7 +205,7 @@ public final class PowerBoatEngine {
 		this.lastZ = z;
 
 		BoatSpec spec = this.power.spec();
-		float ratio = (float) Math.clamp(this.speed / spec.topSpeed(), 0.0, 1.0);
+		float ratio = (float) Mth.clamp(this.speed / spec.topSpeed(), 0.0, 1.0);
 		boolean driven = this.boat.getControllingPassenger() instanceof Player;
 		Level level = this.boat.level();
 
@@ -274,7 +275,7 @@ public final class PowerBoatEngine {
 		if (this.boat.getControllingPassenger() instanceof Player player && player.isLocalPlayer()) {
 			if (++this.hudTimer >= 5) {
 				this.hudTimer = 0;
-				player.sendOverlayMessage(this.gauge(spec));
+				player.displayClientMessage(this.gauge(spec), true);
 			}
 		}
 	}
@@ -284,7 +285,7 @@ public final class PowerBoatEngine {
 		if (fuel <= 0) {
 			return Component.translatable("hud.powerboats.out_of_fuel").withStyle(ChatFormatting.RED);
 		}
-		int bars = Math.clamp(Mth.ceil(10.0 * fuel / spec.tankSize()), 1, 10);
+		int bars = Mth.clamp(Mth.ceil(10.0 * fuel / spec.tankSize()), 1, 10);
 		ChatFormatting color = bars <= 2 ? ChatFormatting.RED : bars <= 5 ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
 		MutableComponent text = Component.translatable("hud.powerboats.fuel").withStyle(ChatFormatting.GRAY);
 		text.append(Component.literal(" "));
@@ -322,7 +323,7 @@ public final class PowerBoatEngine {
 		BoatSpec spec = this.power.spec();
 		if (this.power.getFuel() >= spec.tankSize()) {
 			if (!level.isClientSide()) {
-				player.sendOverlayMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW));
+				player.displayClientMessage(Component.translatable("message.powerboats.tank_full").withStyle(ChatFormatting.YELLOW), true);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -339,14 +340,14 @@ public final class PowerBoatEngine {
 			}
 			this.boat.playSound(lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
 			int percent = Math.round(100.0F * this.power.getFuel() / spec.tankSize());
-			player.sendOverlayMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN));
+			player.displayClientMessage(Component.translatable("message.powerboats.refueled", percent).withStyle(ChatFormatting.GREEN), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
 
 	/**
 	 * How much fuel an item adds, in furnace burn ticks. Matches the vanilla furnace for the common
-	 * fuels; anything else a furnace accepts (the level's fuel values list it) counts as a little.
+	 * fuels; anything else a furnace accepts counts as a little.
 	 */
 	private static int fuelValue(Level level, ItemStack stack) {
 		if (stack.is(Items.LAVA_BUCKET)) {
@@ -364,7 +365,7 @@ public final class PowerBoatEngine {
 		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
 			return 1600;
 		}
-		if (!level.fuelValues().isFuel(stack)) {
+		if (!AbstractFurnaceBlockEntity.isFuel(stack)) {
 			return 0;
 		}
 		if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS)) {
@@ -417,6 +418,17 @@ public final class PowerBoatEngine {
 			}
 		}
 		return vanilla;
+	}
+
+	/**
+	 * True on the side that moves the boat: the driver's own client, or the server when no player
+	 * is driving. (Checked by hand so it works the same on every version.)
+	 */
+	public static boolean isAuthority(Boat boat) {
+		if (boat.getControllingPassenger() instanceof Player player) {
+			return player.isLocalPlayer();
+		}
+		return !boat.level().isClientSide();
 	}
 
 	public boolean isOnWater() {
