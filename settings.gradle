@@ -2,6 +2,7 @@ pluginManagement {
 	repositories {
 		gradlePluginPortal()
 		mavenCentral()
+		maven { url = 'https://maven.neoforged.net/releases' }
 	}
 }
 
@@ -11,5 +12,4 @@ plugins {
 
 rootProject.name = 'powerboats'
 includeBuild('build-logic')
-include('common')
 include('neoforge')

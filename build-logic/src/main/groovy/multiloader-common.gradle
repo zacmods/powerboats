@@ -1,4 +1,4 @@
-// Settings shared by both subprojects (common, neoforge).
+// Settings for the NeoForge jar (neoforge/build.gradle applies this).
 plugins {
 	id 'java-library'
 }

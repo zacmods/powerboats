@@ -51,7 +51,7 @@ code is in `common/`; `neoforge/` only holds the few lines that hook it into Neo
 
 ## Building locally (optional)
 
-Install a Java 25 JDK, then run `./gradlew build` (or `gradlew.bat build` on Windows). The jar ends up in
+Install a Java 21 JDK, then run `./gradlew build` (or `gradlew.bat build` on Windows). The jar ends up in
 `neoforge/build/libs/`. To try the mod in a game, run `./gradlew :neoforge:runClient`.
 
 ## Minecraft versions

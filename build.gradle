@@ -1,6 +1,7 @@
 // common/ holds the mod itself and neoforge/ holds the small amount of code that hooks it into
 // NeoForge. `./gradlew build` builds the NeoForge jar.
 plugins {
-	// see https://projects.neoforged.net/neoforged/moddevgradle for new versions
-	id 'net.neoforged.moddev' version '2.0.150' apply false
+	// NeoForge 1.20.2 predates ModDevGradle (which the newer branches use), so this branch builds with
+	// NeoGradle, on the Gradle version NeoForge's own 1.20.2 template uses.
+	id 'net.neoforged.gradle.userdev' version '7.0.116' apply false
 }
