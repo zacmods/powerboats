@@ -19,7 +19,7 @@ import org.joml.Quaternionf;
  * bubble columns), with the boat's own model and its own water mask (the invisible shape that
  * stops water rendering inside the boat), shaped to its cockpit.
  *
- * <p>On 1.21.1 the vanilla boat renderer picks its model and texture by wood type, so powerboats
+ * <p>On 1.20.6 the vanilla boat renderer picks its model and texture by wood type, so powerboats
  * need a renderer of their own.
  */
 public class PowerBoatRenderer extends EntityRenderer<Boat> {
@@ -35,7 +35,7 @@ public class PowerBoatRenderer extends EntityRenderer<Boat> {
 	public PowerBoatRenderer(EntityRendererProvider.Context context, String name, ModelLayerLocation modelLayer, ModelLayerLocation maskLayer) {
 		super(context);
 		this.shadowRadius = 0.8F;
-		this.texture = ResourceLocation.fromNamespaceAndPath("powerboats", "textures/entity/boat/" + name + ".png");
+		this.texture = new ResourceLocation("powerboats", "textures/entity/boat/" + name + ".png");
 		this.model = new PowerBoatModel(context.bakeLayer(modelLayer));
 		this.waterMask = context.bakeLayer(maskLayer);
 	}
@@ -61,7 +61,7 @@ public class PowerBoatRenderer extends EntityRenderer<Boat> {
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
 		this.model.setupAnim(boat, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
-		this.model.renderToBuffer(poseStack, buffers.getBuffer(this.model.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY, -1);
+		this.model.renderToBuffer(poseStack, buffers.getBuffer(this.model.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
 		if (!boat.isUnderWater()) {
 			this.waterMask.render(poseStack, buffers.getBuffer(RenderType.waterMask()), light, OverlayTexture.NO_OVERLAY);
 		}

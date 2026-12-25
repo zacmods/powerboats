@@ -44,7 +44,7 @@ public class MotorBoat extends Boat implements PowerBoat {
 		builder.define(DATA_FUEL, 0);
 	}
 
-	/** The powerboat item, not a wooden boat (on 1.21.1 vanilla picks the drop by wood type). */
+	/** The powerboat item, not a wooden boat (on 1.20.6 vanilla picks the drop by wood type). */
 	@Override
 	public Item getDropItem() {
 		return this.dropItem.get();

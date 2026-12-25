@@ -66,7 +66,7 @@ public final class PowerBoats {
 	}
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	/** Hands one game object to the loader's registry. */
@@ -140,7 +140,7 @@ public final class PowerBoats {
 	}
 
 	/**
-	 * @param vanillaName the vanilla boat this one saves like. On 1.21.1 the name given to
+	 * @param vanillaName the vanilla boat this one saves like. On 1.20.6 the name given to
 	 *                    {@code build} is only used to look the entity up in the data fixer, which
 	 *                    logs "No data fixer registered" as an error for any modded name. Powerboats
 	 *                    save the same data as the vanilla boat (plus fuel), so look that one up.
@@ -151,7 +151,7 @@ public final class PowerBoats {
 				.sized(1.375F, 0.5625F)
 				.eyeHeight(0.5625F)
 				.clientTrackingRange(10)
-				.build(ResourceLocation.withDefaultNamespace(vanillaName).toString());
+				.build(new ResourceLocation(vanillaName).toString());
 		registrar.register(id(name), type);
 		return type;
 	}
