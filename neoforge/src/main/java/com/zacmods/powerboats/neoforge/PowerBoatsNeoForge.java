@@ -1,7 +1,6 @@
 package com.zacmods.powerboats.neoforge;
 
 import com.zacmods.powerboats.PowerBoats;
-import com.zacmods.powerboats.StoredFuel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTab;
@@ -11,7 +10,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -26,7 +24,6 @@ public class PowerBoatsNeoForge {
 		modBus.addListener(PowerBoatsNeoForge::commonSetup);
 		modBus.addListener(PowerBoatsNeoForge::addToVanillaTab);
 		NeoForge.EVENT_BUS.addListener(PowerBoatsNeoForge::onRightClickItem);
-		NeoForge.EVENT_BUS.addListener(PowerBoatsNeoForge::addFuelTooltip);
 		PowerBoats.logLoaded("NeoForge");
 	}
 
@@ -48,17 +45,6 @@ public class PowerBoatsNeoForge {
 	private static void addToVanillaTab(BuildCreativeModeTabContentsEvent event) {
 		if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
 			PowerBoats.items().forEach(event::accept);
-		}
-	}
-
-	/**
-	 * Adds the stored-fuel line to a powerboat item's tooltip. NeoForge 21.5 has no registration
-	 * event for a mod's own component tooltips, so add it once the tooltip is built.
-	 */
-	private static void addFuelTooltip(ItemTooltipEvent event) {
-		StoredFuel stored = event.getItemStack().get(PowerBoats.STORED_FUEL);
-		if (stored != null) {
-			stored.addToTooltip(event.getContext(), event.getToolTip()::add, event.getFlags(), event.getItemStack());
 		}
 	}
 
