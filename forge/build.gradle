@@ -18,6 +18,8 @@ minecraft {
 	runs {
 		configureEach {
 			workingDir = layout.projectDirectory.dir('run')
+			// Forge 1.20.2 doesn't look for mods in class folders by itself (newer versions do), so point it there.
+			environment 'MOD_CLASSES', "${mod_id}%%${layout.buildDirectory.dir('sourceSets/main').get().asFile}"
 		}
 		register('client')
 		register('server') {

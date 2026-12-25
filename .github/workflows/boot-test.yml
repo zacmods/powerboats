@@ -116,6 +116,7 @@ jobs:
           if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' client.log; then echo "Mixin error or crash"; exit 1; fi
           [ "$ALIVE" = 1 ] || { echo "Client exited on its own"; tail -80 client.log; exit 1; }
           if grep -E '/(ERROR|WARN)\]' client.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s assets"; exit 1; fi
+          grep -qF "Powerboats loaded on" client.log || { echo "The mod never ran its setup"; exit 1; }
           echo "Client loaded cleanly with $MOD_ID on $LOADER"
       - uses: actions/upload-artifact@v4
         if: always()
