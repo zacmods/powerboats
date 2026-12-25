@@ -45,9 +45,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: jar-under-test
-          path: server/mods
+          path: ${{ runner.temp }}/server/mods
       - name: Start the server with the jar installed
-        working-directory: server
+        # Not in the checkout folder: its path contains the mod's name, which would confuse the last check.
+        working-directory: ${{ runner.temp }}/server
         env:
           GAME: ${{ matrix.game }}
           INSTALLER: ${{ matrix.installer }}
@@ -66,5 +67,5 @@ jobs:
           grep -E '/(ERROR|FATAL)\]|Exception|Caused by' server.log | head -40 || true
           grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
           grep -F "Powerboats loaded" server.log || { echo "The mod never loaded"; exit 1; }
-          if grep -E '/(ERROR|WARN)\]' server.log | grep -F powerboats | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with the mod's data"; exit 1; fi
+          if grep -E '/(ERROR|WARN)\]' server.log | grep -F powerboats | grep -iE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with the mod's data"; exit 1; fi
           echo "Jar works on $GAME"
