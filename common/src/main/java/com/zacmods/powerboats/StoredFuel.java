@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
  * Fuel carried by a powerboat item after the boat was broken, so placing it again gives the
  * fuel back. Shown on the item's tooltip.
  *
- * <p>1.20.4 has no item data components, so this is kept in the item's NBT under
+ * <p>1.20.2 has no item data components, so this is kept in the item's NBT under
  * {@code PowerboatFuel} ({@code {fuel, tank}}).
  *
  * @param fuel fuel left, in furnace burn ticks

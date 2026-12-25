@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * Dispensers place powerboats onto water in front of them, like vanilla boats, and hand over any
  * fuel the item carried. Anywhere else the item is just dropped, as with vanilla boats.
  *
- * <p>On 1.20.4 vanilla's boat dispenser behaviour can only make vanilla boats, so this places them itself.
+ * <p>On 1.20.2 vanilla's boat dispenser behaviour can only make vanilla boats, so this places them itself.
  */
 public final class PowerBoatDispenseBehavior extends DefaultDispenseItemBehavior {
 	private final DefaultDispenseItemBehavior dropItem = new DefaultDispenseItemBehavior();
