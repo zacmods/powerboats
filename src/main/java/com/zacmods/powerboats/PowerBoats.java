@@ -14,13 +14,13 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -54,13 +54,13 @@ public class PowerBoats implements ModInitializer {
 	public static PowerBoatItem JET_SKI_ITEM;
 	public static PowerBoatItem CARGO_MOTORBOAT_ITEM;
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	@Override
 	public void onInitialize() {
-		Identifier engineId = id("engine");
+		ResourceLocation engineId = id("engine");
 		ENGINE_SOUND = Registry.register(BuiltInRegistries.SOUND_EVENT, engineId, SoundEvent.createVariableRangeEvent(engineId));
 
 		STORED_FUEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("stored_fuel"),
@@ -112,7 +112,7 @@ public class PowerBoats implements ModInitializer {
 	}
 
 	private static <T extends AbstractBoat> Registered<T> registerBoat(String name, Function<Supplier<Item>, EntityType.EntityFactory<T>> factory) {
-		Identifier id = id(name);
+		ResourceLocation id = id(name);
 		ResourceKey<EntityType<?>> typeKey = ResourceKey.create(Registries.ENTITY_TYPE, id);
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
 
