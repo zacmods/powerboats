@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * A powerboat item. Placing it works like a vanilla boat. If the item carried fuel from a broken
  * boat, the placed boat gets that fuel instead of a new boat's starter fuel.
  *
- * <p>On 1.21.1 the vanilla boat item can only place vanilla boats (it picks a wood type, not an
+ * <p>On 1.20.6 the vanilla boat item can only place vanilla boats (it picks a wood type, not an
  * entity type), so this item does the placing itself, with the same checks.
  */
 public class PowerBoatItem extends Item {

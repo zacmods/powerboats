@@ -53,7 +53,7 @@ public class PowerBoats implements ModInitializer {
 	public static PowerBoatItem CARGO_MOTORBOAT_ITEM;
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	@Override
@@ -118,7 +118,7 @@ public class PowerBoats implements ModInitializer {
 						.sized(1.375F, 0.5625F)
 						.eyeHeight(0.5625F)
 						.clientTrackingRange(10)
-						// Fabric API's build() skips the vanilla data-fixer lookup, which on 1.21.1 logs
+						// Fabric API's build() skips the vanilla data-fixer lookup, which on 1.20.6 logs
 						// "No data fixer registered" as an error for every modded entity type.
 						.build());
 		PowerBoatItem item = Registry.register(BuiltInRegistries.ITEM, id, new PowerBoatItem(type, new Item.Properties().stacksTo(1)));
