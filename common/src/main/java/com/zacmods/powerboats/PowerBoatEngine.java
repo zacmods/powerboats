@@ -16,7 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -421,7 +421,7 @@ public final class PowerBoatEngine {
 
 	/**
 	 * True on the side that moves the boat: the driver's own client, or the server when no player
-	 * is driving. (Newer versions have a vanilla method for this; 1.21.11 checks it by hand.)
+	 * is driving. (Checked by hand so it works the same on every version.)
 	 */
 	public static boolean isAuthority(AbstractBoat boat) {
 		if (boat.getControllingPassenger() instanceof Player player) {

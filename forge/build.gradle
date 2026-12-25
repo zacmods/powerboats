@@ -4,7 +4,7 @@ plugins {
 }
 
 minecraft {
-	// 1.21.11 is obfuscated: compile against Mojang's names.
+	// 1.21.8 is obfuscated: compile against Mojang's names.
 	mappings channel: 'official', version: minecraft_version
 
 	runs {

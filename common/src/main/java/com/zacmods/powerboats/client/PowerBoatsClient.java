@@ -11,9 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 
 /**
  * Client-side parts shared by every loader: the cruise control key, what it does each tick,
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 public final class PowerBoatsClient {
 	/** Cruise control on/off. Defaults to K; can be changed under Options > Controls > Key Binds. */
 	public static final KeyMapping CRUISE_KEY =
-			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.Category.MISC);
+			new KeyMapping("key.powerboats.cruise", InputConstants.Type.KEYSYM, InputConstants.KEY_K, KeyMapping.CATEGORY_MISC);
 
 	private PowerBoatsClient() {
 	}
@@ -38,7 +38,7 @@ public final class PowerBoatsClient {
 	}
 
 	/** One boat's model layer, water-mask layer and renderer. {@code id} is the boat's entity type id. */
-	public record BoatVisuals(Identifier id, Supplier<EntityType<? extends AbstractBoat>> type, ModelLayerLocation modelLayer, Supplier<LayerDefinition> model,
+	public record BoatVisuals(ResourceLocation id, Supplier<EntityType<? extends AbstractBoat>> type, ModelLayerLocation modelLayer, Supplier<LayerDefinition> model,
 			ModelLayerLocation maskLayer, Supplier<LayerDefinition> mask) {
 		public EntityRendererProvider<AbstractBoat> renderer() {
 			return context -> new PowerBoatRenderer(context, this.modelLayer, this.maskLayer);

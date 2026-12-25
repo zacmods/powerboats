@@ -1,30 +1,27 @@
 package com.zacmods.powerboats.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.object.boat.BoatModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.AbstractBoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Unit;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Same as the vanilla boat renderer, except that the water mask (the invisible shape that stops
  * water rendering inside the boat) is the boat's own, shaped to its cockpit, instead of the
  * vanilla rowboat's.
  *
- * <p>1.21.11 differs from 26.1 here: the base renderer doesn't hold the texture, it asks for a
- * render type instead, and models are submitted with a render type rather than a texture.
+ * <p>1.21.8 draws straight into render buffers; the submit step came in 1.21.9.
  */
 public class PowerBoatRenderer extends AbstractBoatRenderer {
-	private final Identifier texture;
+	private final ResourceLocation texture;
 	private final EntityModel<BoatRenderState> model;
 	private final Model.Simple waterMask;
 
@@ -37,7 +34,7 @@ public class PowerBoatRenderer extends AbstractBoatRenderer {
 		super(context);
 		this.texture = modelLayer.model().withPath(p -> "textures/entity/" + p + ".png");
 		this.model = new BoatModel(context.bakeLayer(modelLayer));
-		this.waterMask = new Model.Simple(context.bakeLayer(maskLayer), t -> RenderTypes.waterMask());
+		this.waterMask = new Model.Simple(context.bakeLayer(maskLayer), t -> RenderType.waterMask());
 	}
 
 	@Override
@@ -51,10 +48,9 @@ public class PowerBoatRenderer extends AbstractBoatRenderer {
 	}
 
 	@Override
-	protected void submitTypeAdditions(BoatRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords) {
+	protected void renderTypeAdditions(BoatRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		if (!state.isUnderWater) {
-			submitNodeCollector.submitModel(this.waterMask, Unit.INSTANCE, poseStack, this.waterMask.renderType(this.texture),
-					lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+			this.waterMask.renderToBuffer(poseStack, buffers.getBuffer(this.waterMask.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY);
 		}
 	}
 }

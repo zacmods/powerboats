@@ -31,7 +31,7 @@ public final class PowerBoatsForge {
 		BusGroup modBus = context.getModBusGroup();
 		RegisterEvent.getBus(modBus).addListener(PowerBoatsForge::register);
 		FMLCommonSetupEvent.getBus(modBus).addListener(PowerBoatsForge::commonSetup);
-		BuildCreativeModeTabContentsEvent.BUS.addListener(PowerBoatsForge::addToVanillaTab);
+		BuildCreativeModeTabContentsEvent.getBus(modBus).addListener(PowerBoatsForge::addToVanillaTab);
 		ItemTooltipEvent.BUS.addListener(PowerBoatsForge::addFuelTooltip);
 		PlayerInteractEvent.RightClickItem.BUS.addListener(event -> {
 			return onRightClickItem(event);
@@ -72,7 +72,7 @@ public final class PowerBoatsForge {
 		if (stored != null) {
 			List<Component> lines = event.getToolTip();
 			int[] at = {Math.min(1, lines.size())};
-			// Forge 1.21.11's tooltip event has no context; the fuel line doesn't need one.
+			// Forge 1.21.8's tooltip event has no context; the fuel line doesn't need one.
 			stored.addToTooltip(Item.TooltipContext.EMPTY, line -> lines.add(at[0]++, line), event.getFlags(), event.getItemStack());
 		}
 	}
