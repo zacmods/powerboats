@@ -21,13 +21,14 @@ import net.minecraftforge.registries.RegisterEvent;
  * Forge entry point. Forge only accepts new game objects during its RegisterEvent, which fires
  * once per registry in vanilla order (sounds, then entity types, then items, ...).
  *
- * <p>Forge 47 (1.20.1) uses the older event bus: mod-loading events go on the mod's bus, game
+ * <p>Forge 49 (1.20.4) uses the older event bus: mod-loading events go on the mod's bus, game
  * events on {@link MinecraftForge#EVENT_BUS}. The stored-fuel tooltip comes from the item itself.
  */
 @Mod(PowerBoats.MOD_ID)
 public final class PowerBoatsForge {
-	public PowerBoatsForge(FMLJavaModLoadingContext context) {
-		IEventBus modBus = context.getModEventBus();
+	public PowerBoatsForge() {
+		// Early Forge 49 builds can't pass the context to the constructor, so ask for it.
+		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		modBus.addListener(PowerBoatsForge::register);
 		modBus.addListener(PowerBoatsForge::commonSetup);
 		modBus.addListener(PowerBoatsForge::addToVanillaTab);

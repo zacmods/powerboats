@@ -5,7 +5,7 @@ plugins {
 }
 
 minecraft {
-	// 1.20.1 is obfuscated: compile against Mojang's names.
+	// 1.20.4 is obfuscated: compile against Mojang's names.
 	mappings channel: 'official', version: minecraft_version
 
 	runs {
@@ -30,7 +30,7 @@ dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 }
 
-// Forge 1.20.1 runs mods with SRG names, so the jar to ship is the renamed one. The plain jar
+// Forge 1.20.4 runs mods with SRG names, so the jar to ship is the renamed one. The plain jar
 // (Mojang names) is kept as '-unobfuscated' and isn't uploaded.
 tasks.named('jar', Jar) {
 	archiveClassifier = 'unobfuscated'

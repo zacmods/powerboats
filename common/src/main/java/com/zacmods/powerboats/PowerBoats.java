@@ -132,7 +132,7 @@ public final class PowerBoats {
 	}
 
 	/**
-	 * @param vanillaName the vanilla boat this one saves like. On 1.20.1 the name given to
+	 * @param vanillaName the vanilla boat this one saves like. On 1.20.4 the name given to
 	 *                    {@code build} is only used to look the entity up in the data fixer, which
 	 *                    logs "No data fixer registered" as an error for any modded name. Powerboats
 	 *                    save the same data as the vanilla boat (plus fuel), so look that one up.
