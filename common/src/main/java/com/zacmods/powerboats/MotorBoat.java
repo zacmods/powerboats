@@ -18,21 +18,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Runabout, hydroplane and water scooter: an open powerboat built on the vanilla boat. */
 public class MotorBoat extends Boat implements PowerBoat {
 	private static final EntityDataAccessor<Integer> DATA_FUEL = SynchedEntityData.defineId(MotorBoat.class, EntityDataSerializers.INT);
 
-	private final Supplier<Item> dropItem;
 	private final BoatSpec spec;
 	private final PowerBoatEngine engine;
 
 	public MotorBoat(EntityType<? extends Boat> type, Level level, Supplier<Item> dropItem, BoatSpec spec) {
-		super(type, level);
-		this.dropItem = dropItem;
+		super(type, level, dropItem);
 		this.spec = spec;
 		this.engine = new PowerBoatEngine(this, this);
 		this.setFuel(spec.starterFuel());
@@ -42,12 +40,6 @@ public class MotorBoat extends Boat implements PowerBoat {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_FUEL, 0);
-	}
-
-	/** The powerboat item, not a wooden boat (on 1.21.1 vanilla picks the drop by wood type). */
-	@Override
-	public Item getDropItem() {
-		return this.dropItem.get();
 	}
 
 	@Override
@@ -121,13 +113,13 @@ public class MotorBoat extends Boat implements PowerBoat {
 
 	/** Same as vanilla, but the dropped item keeps the boat's fuel. */
 	@Override
-	public void destroy(Item dropItem) {
-		this.kill();
-		if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+	public void destroy(ServerLevel level, Item dropItem) {
+		this.kill(level);
+		if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			ItemStack stack = new ItemStack(dropItem);
 			stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
 			stack.set(PowerBoats.STORED_FUEL, new StoredFuel(this.getFuel(), this.spec.tankSize()));
-			this.spawnAtLocation(stack);
+			this.spawnAtLocation(level, stack);
 		}
 	}
 

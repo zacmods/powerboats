@@ -7,18 +7,11 @@
 		"CCC"
 	],
 	"key": {
-		"L": {
-			"item": "minecraft:lever"
-		},
-		"C": {
-			"item": "minecraft:copper_ingot"
-		},
-		"F": {
-			"item": "minecraft:furnace"
-		}
+		"L": "minecraft:lever",
+		"C": "minecraft:copper_ingot",
+		"F": "minecraft:furnace"
 	},
 	"result": {
-		"id": "powerboats:jet_ski",
-		"count": 1
+		"id": "powerboats:jet_ski"
 	}
 }

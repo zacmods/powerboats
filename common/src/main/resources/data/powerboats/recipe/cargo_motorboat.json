@@ -7,24 +7,13 @@
 		"PBP"
 	],
 	"key": {
-		"C": {
-			"item": "minecraft:chest"
-		},
-		"I": {
-			"item": "minecraft:iron_ingot"
-		},
-		"F": {
-			"item": "minecraft:furnace"
-		},
-		"P": {
-			"tag": "minecraft:planks"
-		},
-		"B": {
-			"tag": "minecraft:boats"
-		}
+		"C": "minecraft:chest",
+		"I": "minecraft:iron_ingot",
+		"F": "minecraft:furnace",
+		"P": "#minecraft:planks",
+		"B": "#minecraft:boats"
 	},
 	"result": {
-		"id": "powerboats:cargo_motorboat",
-		"count": 1
+		"id": "powerboats:cargo_motorboat"
 	}
 }

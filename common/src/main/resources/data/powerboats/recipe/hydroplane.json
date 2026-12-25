@@ -7,21 +7,12 @@
 		"III"
 	],
 	"key": {
-		"G": {
-			"item": "minecraft:glass_pane"
-		},
-		"I": {
-			"item": "minecraft:iron_ingot"
-		},
-		"B": {
-			"item": "minecraft:blaze_rod"
-		},
-		"R": {
-			"item": "powerboats:runabout"
-		}
+		"G": "minecraft:glass_pane",
+		"I": "minecraft:iron_ingot",
+		"B": "minecraft:blaze_rod",
+		"R": "powerboats:runabout"
 	},
 	"result": {
-		"id": "powerboats:hydroplane",
-		"count": 1
+		"id": "powerboats:hydroplane"
 	}
 }
