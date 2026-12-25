@@ -1,4 +1,4 @@
-// Settings shared by both subprojects (common, forge).
+// Settings for the Forge jar (forge/build.gradle applies this).
 plugins {
 	id 'java-library'
 }

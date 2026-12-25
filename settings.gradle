@@ -15,5 +15,4 @@ plugins {
 
 rootProject.name = 'powerboats'
 includeBuild('build-logic')
-include('common')
 include('forge')

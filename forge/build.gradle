@@ -1,7 +1,14 @@
 plugins {
-	id 'multiloader-loader'
+	id 'multiloader-common'
 	id 'net.minecraftforge.gradle'
 	id 'net.minecraftforge.renamer'
+}
+
+// The shared code is compiled straight into the Forge jar: ModDevGradle, which the other branches
+// use to compile it against plain Minecraft first, can't set up 1.20.2.
+sourceSets.main {
+	java.srcDir rootProject.file('common/src/main/java')
+	resources.srcDir rootProject.file('common/src/main/resources')
 }
 
 minecraft {
