@@ -26,8 +26,9 @@ import net.minecraftforge.registries.RegisterEvent;
  */
 @Mod(PowerBoats.MOD_ID)
 public final class PowerBoatsForge {
-	public PowerBoatsForge(FMLJavaModLoadingContext context) {
-		IEventBus modBus = context.getModEventBus();
+	public PowerBoatsForge() {
+		// Forge 51 and the first Forge 52 builds can't pass the context to the constructor, so ask for it.
+		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		modBus.addListener(PowerBoatsForge::register);
 		modBus.addListener(PowerBoatsForge::commonSetup);
 		modBus.addListener(PowerBoatsForge::addToVanillaTab);
