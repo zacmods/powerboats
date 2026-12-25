@@ -132,6 +132,6 @@ public class MotorBoat extends Boat implements PowerBoat {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		this.setFuel(tag.getIntOr("PowerboatFuel", 0));
+		this.setFuel(tag.getInt("PowerboatFuel"));
 	}
 }

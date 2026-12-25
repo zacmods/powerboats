@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
  * water rendering inside the boat) is the boat's own, shaped to its cockpit, instead of the
  * vanilla rowboat's.
  *
- * <p>1.21.5 draws straight into render buffers; the submit step came in 1.21.9.
+ * <p>1.21.4 draws straight into render buffers; the submit step came in 1.21.9.
  */
 public class PowerBoatRenderer extends AbstractBoatRenderer {
 	private final ResourceLocation texture;

@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.item.v1.ComponentTooltipAppenderRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
@@ -65,7 +64,6 @@ public class PowerBoats implements ModInitializer {
 
 		STORED_FUEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("stored_fuel"),
 				DataComponentType.<StoredFuel>builder().persistent(StoredFuel.CODEC).networkSynchronized(StoredFuel.STREAM_CODEC).build());
-		ComponentTooltipAppenderRegistry.addLast(STORED_FUEL);
 
 		Registered<MotorBoat> runabout = registerBoat("runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC));
 		RUNABOUT = runabout.type();
