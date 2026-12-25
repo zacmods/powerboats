@@ -56,6 +56,10 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | 26.2 | `26.2` | `neoforge-26.2` | `forge-26.2` |
 | 26.1 | `26.1` | `neoforge-26.1` | `forge-26.1` |
 | 1.21.11 | `1.21.11` | `neoforge-1.21.11` | `forge-1.21.11` |
+| 1.21.10 | `1.21.10` | `neoforge-1.21.10` | none |
+| 1.21.8 | `1.21.8` | `neoforge-1.21.8` | none |
+| 1.21.5 | `1.21.5` | `neoforge-1.21.5` | none |
+| 1.21.4 | `1.21.4` | `neoforge-1.21.4` | none |
 | 1.21.1 | `1.21.1` | `neoforge-1.21.1` | `forge-1.21.1` |
 | 1.20.1 | `1.20.1` | none | `forge-1.20.1` |
 
