@@ -1,4 +1,4 @@
-# Powerboats (Fabric, Minecraft 1.20.4)
+# Powerboats (Fabric, Minecraft 1.20.3 to 1.20.4)
 
 Fuel-powered boats for Minecraft: a runabout speedboat, a racing hydroplane, a water scooter and a cargo motorboat.
 By **ZacMods**. Published on CurseForge.
@@ -24,7 +24,7 @@ If the build fails (red X), open the run, click the failed **build** step, and c
 
 ## Requirements
 
-Minecraft 1.20.4, Fabric Loader 0.15.1 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), Java 17. Install it on both the client and the server.
+Minecraft 1.20.3 or 1.20.4, Fabric Loader 0.15.1 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), Java 17. Install it on both the client and the server.
 
 ## License
 
