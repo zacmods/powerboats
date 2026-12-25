@@ -1,0 +1,92 @@
+name: Jar test
+
+# Puts the finished jar into a real dedicated server of every Minecraft version it says it supports,
+# and fails if the server doesn't start or the mod doesn't load. (The boot test runs the mod straight
+# from its source folders, so it can't tell whether the jar itself is right.)
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew build --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-under-test
+          if-no-files-found: error
+          path: |
+            forge/build/libs/*.jar
+            !forge/build/libs/*-sources.jar
+            !forge/build/libs/*-unobfuscated.jar
+
+  server:
+    name: server ${{ matrix.game }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: '1.21.9 (Forge 59.0.5)'
+            installer: 'https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.9-59.0.5/forge-1.21.9-59.0.5-installer.jar'
+          - game: '1.21.10 (Forge 60.1.18)'
+            installer: 'https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.10-60.1.18/forge-1.21.10-60.1.18-installer.jar'
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar-under-test
+          path: server/mods
+      - name: Start the server with the jar installed
+        working-directory: server
+        env:
+          GAME: ${{ matrix.game }}
+          INSTALLER: ${{ matrix.installer }}
+        run: |
+          fetch() { curl -fsSL --retry 5 --retry-all-errors "$@"; }
+          ls -l mods
+          echo "eula=true" > eula.txt
+          echo "online-mode=false" > server.properties
+          fetch -o installer.jar "$INSTALLER"
+          java -jar installer.jar --installServer > install.log 2>&1 || { tail -40 install.log; exit 1; }
+          START="bash run.sh nogui"
+          (timeout -k 10 600 $START > server.log 2>&1; echo "JAR-TEST EXIT $?" >> server.log) &
+          for i in $(seq 1 300); do grep -qE 'Done \([0-9.]+s\)|JAR-TEST EXIT' server.log && break; sleep 2; done
+          sleep 3
+          pkill -f java || true
+          grep -E '/(ERROR|FATAL)\]|Exception|Caused by' server.log | head -40 || true
+          grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
+          grep -F "Powerboats loaded" server.log || { echo "The mod never loaded"; exit 1; }
+          if grep -E '/(ERROR|WARN)\]' server.log | grep -F powerboats | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with the mod's data"; exit 1; fi
+          echo "Jar works on $GAME"
+
+  # The server can't check the client-only code (rendering, keys), so compile everything against the
+  # older versions as well.
+  compile:
+    name: compile ${{ matrix.game }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: '1.21.9'
+            args: ':forge:classes -Pminecraft_version=1.21.9 -Pneo_form_version=1.21.9-20250930.151910 -Pforge_version=59.0.5'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew ${{ matrix.args }} --console=plain
