@@ -5,22 +5,20 @@ import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.AbstractBoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Unit;
 
 /**
  * Same as the vanilla boat renderer, except that the water mask (the invisible shape that stops
  * water rendering inside the boat) is the boat's own, shaped to its cockpit, instead of the
  * vanilla rowboat's.
  *
- * <p>1.21.10 differs from 26.1 here: the base renderer doesn't hold the texture, it asks for a
- * render type instead, and models are submitted with a render type rather than a texture.
+ * <p>1.21.8 draws straight into render buffers; the submit step came in 1.21.9.
  */
 public class PowerBoatRenderer extends AbstractBoatRenderer {
 	private final ResourceLocation texture;
@@ -50,10 +48,9 @@ public class PowerBoatRenderer extends AbstractBoatRenderer {
 	}
 
 	@Override
-	protected void submitTypeAdditions(BoatRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords) {
+	protected void renderTypeAdditions(BoatRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		if (!state.isUnderWater) {
-			submitNodeCollector.submitModel(this.waterMask, Unit.INSTANCE, poseStack, this.waterMask.renderType(this.texture),
-					lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+			this.waterMask.renderToBuffer(poseStack, buffers.getBuffer(this.waterMask.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY);
 		}
 	}
 }
