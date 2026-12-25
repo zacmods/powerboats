@@ -19,7 +19,7 @@ import org.joml.Quaternionf;
  * bubble columns), with the boat's own model and its own water mask (the invisible shape that
  * stops water rendering inside the boat), shaped to its cockpit.
  *
- * <p>On 1.20.2 the vanilla boat renderer picks its model and texture by wood type, so powerboats
+ * <p>On 1.20.4 the vanilla boat renderer picks its model and texture by wood type, so powerboats
  * need a renderer of their own.
  */
 public class PowerBoatRenderer extends EntityRenderer<Boat> {

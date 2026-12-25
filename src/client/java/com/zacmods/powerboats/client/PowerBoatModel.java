@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.vehicle.Boat;
 
 /**
- * Draws a whole powerboat model (every part in {@link BoatModels}). On 1.20.2 the vanilla boat
+ * Draws a whole powerboat model (every part in {@link BoatModels}). On 1.20.4 the vanilla boat
  * model only draws a fixed list of rowboat parts, which would leave out the windshields, motors,
  * bows and seats. Motorboats have no paddles, so there is nothing to animate.
  */
