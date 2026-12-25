@@ -1,7 +1,11 @@
 package com.zacmods.powerboats.forge;
 
+import java.util.List;
+
 import com.zacmods.powerboats.PowerBoats;
+import com.zacmods.powerboats.StoredFuel;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -9,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -21,7 +26,7 @@ import net.minecraftforge.registries.RegisterEvent;
  * Forge entry point. Forge only accepts new game objects during its RegisterEvent, which fires
  * once per registry in vanilla order (sounds, then entity types, then items, ...).
  *
- * <p>Forge 52 (1.21.1) uses the older event bus: mod-loading events go on the mod's bus, game
+ * <p>Forge 55 (1.21.5) uses the older event bus: mod-loading events go on the mod's bus, game
  * events on {@link MinecraftForge#EVENT_BUS}. The stored-fuel tooltip comes from the item itself.
  */
 @Mod(PowerBoats.MOD_ID)
@@ -31,6 +36,7 @@ public final class PowerBoatsForge {
 		modBus.addListener(PowerBoatsForge::register);
 		modBus.addListener(PowerBoatsForge::commonSetup);
 		modBus.addListener(PowerBoatsForge::addToVanillaTab);
+		MinecraftForge.EVENT_BUS.addListener(PowerBoatsForge::addFuelTooltip);
 		MinecraftForge.EVENT_BUS.addListener(PowerBoatsForge::onRightClickItem);
 
 		if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -59,6 +65,17 @@ public final class PowerBoatsForge {
 			for (Item item : PowerBoats.items()) {
 				event.accept(item);
 			}
+		}
+	}
+
+	/** Fuel left in a broken boat's item, shown right under the item's name like on Fabric. */
+	private static void addFuelTooltip(ItemTooltipEvent event) {
+		StoredFuel stored = event.getItemStack().get(PowerBoats.STORED_FUEL);
+		if (stored != null) {
+			List<Component> lines = event.getToolTip();
+			int[] at = {Math.min(1, lines.size())};
+			// Forge 1.21.5's tooltip event has no context; the fuel line doesn't need one.
+			stored.addToTooltip(Item.TooltipContext.EMPTY, line -> lines.add(at[0]++, line), event.getFlags(), event.getItemStack());
 		}
 	}
 

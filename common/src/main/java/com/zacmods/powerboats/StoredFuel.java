@@ -5,19 +5,23 @@ import java.util.function.Consumer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipProvider;
 
 /**
  * Fuel carried by a powerboat item after the boat was broken, so placing it again gives the
- * fuel back. Shown on the item's tooltip (by PowerBoatItem: on 1.21.1 vanilla only shows its own components).
+ * fuel back. Shown on the item's tooltip.
  *
  * @param fuel fuel left, in furnace burn ticks
  * @param tank the boat's tank size, for the percentage on the tooltip
  */
-public record StoredFuel(int fuel, int tank) {
+public record StoredFuel(int fuel, int tank) implements TooltipProvider {
 	public static final Codec<StoredFuel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.INT.fieldOf("fuel").forGetter(StoredFuel::fuel),
 			Codec.INT.fieldOf("tank").forGetter(StoredFuel::tank)
@@ -32,7 +36,8 @@ public record StoredFuel(int fuel, int tank) {
 		return this.tank <= 0 ? 0 : Math.round(100.0F * this.fuel / this.tank);
 	}
 
-	public void addToTooltip(Consumer<Component> tooltip) {
+	@Override
+	public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag flag, DataComponentGetter components) {
 		int percent = this.percent();
 		ChatFormatting color = percent <= 20 ? ChatFormatting.RED : percent <= 50 ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
 		tooltip.accept(Component.translatable("tooltip.powerboats.fuel", percent).withStyle(color));

@@ -5,7 +5,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,12 +25,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Everything the mod adds, shared by the loader versions.
+ * Everything the mod adds, shared by the Fabric, Forge and NeoForge versions.
  *
- * <p>The game objects are created here, but each loader decides when to register them: NeoForge
- * does it when it fires its registration event. That's why the fields below are filled in by the
- * {@code register*} methods rather than when the class loads. Each loader calls those methods in
- * the order they appear here.
+ * <p>The game objects are created here, but each loader decides when to register them: Fabric
+ * straight away, Forge and NeoForge when they fire their registration event. That's why the
+ * fields below are filled in by the {@code register*} methods rather than when the class loads.
+ * Each loader calls those methods in the order they appear here.
  */
 public final class PowerBoats {
 	public static final String MOD_ID = "powerboats";
@@ -87,10 +89,10 @@ public final class PowerBoats {
 	}
 
 	public static void registerEntityTypes(Registrar<EntityType<?>> registrar) {
-		RUNABOUT = boatType(registrar, "runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC), RUNABOUT_DROP, "boat");
-		HYDROPLANE = boatType(registrar, "hydroplane", item -> (type, level) -> new MotorBoat(type, level, item, HYDROPLANE_SPEC), HYDROPLANE_DROP, "boat");
-		JET_SKI = boatType(registrar, "jet_ski", item -> (type, level) -> new MotorBoat(type, level, item, JET_SKI_SPEC), JET_SKI_DROP, "boat");
-		CARGO_MOTORBOAT = boatType(registrar, "cargo_motorboat", item -> (type, level) -> new CargoMotorBoat(type, level, item, CARGO_SPEC), CARGO_DROP, "chest_boat");
+		RUNABOUT = boatType(registrar, "runabout", item -> (type, level) -> new MotorBoat(type, level, item, RUNABOUT_SPEC), RUNABOUT_DROP);
+		HYDROPLANE = boatType(registrar, "hydroplane", item -> (type, level) -> new MotorBoat(type, level, item, HYDROPLANE_SPEC), HYDROPLANE_DROP);
+		JET_SKI = boatType(registrar, "jet_ski", item -> (type, level) -> new MotorBoat(type, level, item, JET_SKI_SPEC), JET_SKI_DROP);
+		CARGO_MOTORBOAT = boatType(registrar, "cargo_motorboat", item -> (type, level) -> new CargoMotorBoat(type, level, item, CARGO_SPEC), CARGO_DROP);
 	}
 
 	/** Call after {@link #registerEntityTypes}. */
@@ -104,7 +106,7 @@ public final class PowerBoats {
 	/** Lets dispensers place the boats. Call after {@link #registerItems}. */
 	public static void registerDispenserBehaviors() {
 		for (PowerBoatItem item : List.of(RUNABOUT_ITEM, HYDROPLANE_ITEM, JET_SKI_ITEM, CARGO_MOTORBOAT_ITEM)) {
-			DispenserBlock.registerBehavior(item, new PowerBoatDispenseBehavior(item.boatType()));
+			DispenserBlock.registerBehavior(item, item.dispenseBehavior());
 		}
 	}
 
@@ -139,26 +141,23 @@ public final class PowerBoats {
 		LOGGER.info("Powerboats loaded on {}: runabout, hydroplane, water scooter and cargo motorboat.", loader);
 	}
 
-	/**
-	 * @param vanillaName the vanilla boat this one saves like. On 1.21.1 the name given to
-	 *                    {@code build} is only used to look the entity up in the data fixer, which
-	 *                    logs "No data fixer registered" as an error for any modded name. Powerboats
-	 *                    save the same data as the vanilla boat (plus fuel), so look that one up.
-	 */
-	private static <T extends Boat> EntityType<T> boatType(Registrar<EntityType<?>> registrar, String name,
-			Function<Supplier<Item>, EntityType.EntityFactory<T>> factory, DelayedItem dropItem, String vanillaName) {
+	private static <T extends AbstractBoat> EntityType<T> boatType(Registrar<EntityType<?>> registrar, String name,
+			Function<Supplier<Item>, EntityType.EntityFactory<T>> factory, DelayedItem dropItem) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(name));
 		EntityType<T> type = EntityType.Builder.of(factory.apply(dropItem), MobCategory.MISC)
+				.noLootTable()
 				.sized(1.375F, 0.5625F)
 				.eyeHeight(0.5625F)
 				.clientTrackingRange(10)
-				.build(ResourceLocation.withDefaultNamespace(vanillaName).toString());
-		registrar.register(id(name), type);
+				.build(key);
+		registrar.register(key.location(), type);
 		return type;
 	}
 
-	private static PowerBoatItem boatItem(Registrar<Item> registrar, String name, EntityType<? extends Boat> type, DelayedItem dropItem) {
-		PowerBoatItem item = new PowerBoatItem(type, new Item.Properties().stacksTo(1));
-		registrar.register(id(name), item);
+	private static PowerBoatItem boatItem(Registrar<Item> registrar, String name, EntityType<? extends AbstractBoat> type, DelayedItem dropItem) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+		PowerBoatItem item = new PowerBoatItem(type, new Item.Properties().stacksTo(1).setId(key));
+		registrar.register(key.location(), item);
 		dropItem.item = item;
 		return item;
 	}
