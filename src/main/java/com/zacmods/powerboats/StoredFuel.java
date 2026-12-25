@@ -12,7 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Fuel carried by a powerboat item after the boat was broken, so placing it again gives the
- * fuel back. Shown on the item's tooltip (by PowerBoatItem: on 1.21.4 vanilla only shows its own components).
+ * fuel back. Shown on the item's tooltip (by PowerBoatItem: on 1.21.3 vanilla only shows its own components).
  *
  * @param fuel fuel left, in furnace burn ticks
  * @param tank the boat's tank size, for the percentage on the tooltip
