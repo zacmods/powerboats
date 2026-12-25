@@ -60,7 +60,11 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | 1.21.8 | `1.21.8` | `neoforge-1.21.8` | none |
 | 1.21.5 | `1.21.5` | `neoforge-1.21.5` | none |
 | 1.21.4 | `1.21.4` | `neoforge-1.21.4` | none |
+| 1.21.3 | `1.21.3` | `neoforge-1.21.3` | none |
 | 1.21.1 | `1.21.1` | `neoforge-1.21.1` | `forge-1.21.1` |
+| 1.20.6 | `1.20.6` | `neoforge-1.20.6` | none |
+| 1.20.4 | `1.20.4` | `neoforge-1.20.4` | none |
+| 1.20.2 | `1.20.2` | `neoforge-1.20.2` | none |
 | 1.20.1 | `1.20.1` | none | `forge-1.20.1` |
 
 To build another version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
