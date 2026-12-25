@@ -1,4 +1,4 @@
-# Powerboats (Forge, Minecraft 1.20.4)
+# Powerboats (Forge, Minecraft 1.20.3 to 1.20.4)
 
 Fuel-powered boats for Minecraft: a runabout speedboat, a racing hydroplane, a water scooter and a cargo motorboat.
 By **ZacMods**. Published on CurseForge.
@@ -24,7 +24,7 @@ If the build fails (red X), open the run, click the failed **build** step, and c
 
 ## Requirements
 
-Minecraft 1.20.4 and Java 17, with Forge 49 or newer.
+Minecraft 1.20.3 or 1.20.4 and Java 17, with Forge 49 or newer.
 
 Install the jar on both the client and the server.
 
