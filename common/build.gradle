@@ -4,7 +4,7 @@ plugins {
 	id 'net.neoforged.moddev.legacyforge'
 }
 
-// 1.20.1 predates the normal ModDevGradle plugin; its legacy variant compiles against plain 1.20.1.
+// 1.20.2 predates the normal ModDevGradle plugin; its legacy variant compiles against plain 1.20.2.
 legacyForge {
 	mcpVersion = minecraft_version
 }

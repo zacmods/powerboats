@@ -132,7 +132,7 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	/** Same as vanilla, but the dropped item keeps the boat's fuel. */
 	@Override
 	public void destroy(DamageSource source) {
-		// On 1.20.1 vanilla only calls this when entity drops are on, and removes the boat afterwards.
+		// On 1.20.2 vanilla only calls this when entity drops are on, and removes the boat afterwards.
 		ItemStack stack = new ItemStack(this.getDropItem());
 		if (this.hasCustomName()) {
 			stack.setHoverName(this.getCustomName());
