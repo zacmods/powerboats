@@ -7,15 +7,15 @@ import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +56,7 @@ public final class PowerBoats {
 	public static PowerBoatItem JET_SKI_ITEM;
 	public static PowerBoatItem CARGO_MOTORBOAT_ITEM;
 
-	public static final Identifier TAB_ID = id("powerboats");
+	public static final ResourceLocation TAB_ID = id("powerboats");
 
 	/** The entity needs to know its item (what it drops) before the item exists. */
 	private static final DelayedItem RUNABOUT_DROP = new DelayedItem();
@@ -67,18 +67,18 @@ public final class PowerBoats {
 	private PowerBoats() {
 	}
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	/** Hands one game object to the loader's registry. */
 	@FunctionalInterface
 	public interface Registrar<T> {
-		void register(Identifier id, T value);
+		void register(ResourceLocation id, T value);
 	}
 
 	public static void registerSounds(Registrar<SoundEvent> registrar) {
-		Identifier engineId = id("engine");
+		ResourceLocation engineId = id("engine");
 		ENGINE_SOUND = SoundEvent.createVariableRangeEvent(engineId);
 		registrar.register(engineId, ENGINE_SOUND);
 	}
@@ -150,14 +150,14 @@ public final class PowerBoats {
 				.eyeHeight(0.5625F)
 				.clientTrackingRange(10)
 				.build(key);
-		registrar.register(key.identifier(), type);
+		registrar.register(key.location(), type);
 		return type;
 	}
 
 	private static PowerBoatItem boatItem(Registrar<Item> registrar, String name, EntityType<? extends AbstractBoat> type, DelayedItem dropItem) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
 		PowerBoatItem item = new PowerBoatItem(type, new Item.Properties().stacksTo(1).setId(key));
-		registrar.register(key.identifier(), item);
+		registrar.register(key.location(), item);
 		dropItem.item = item;
 		return item;
 	}

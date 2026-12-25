@@ -13,10 +13,10 @@ final class PowerBoatsForgeClient {
 	}
 
 	static void init(BusGroup modBus) {
-		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(PowerBoatsClient.CRUISE_KEY));
+		RegisterKeyMappingsEvent.getBus(modBus).addListener(event -> event.register(PowerBoatsClient.CRUISE_KEY));
 		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> PowerBoatsClient.onEndClientTick(Minecraft.getInstance()));
-		EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(PowerBoatsForgeClient::registerLayers);
-		EntityRenderersEvent.RegisterRenderers.BUS.addListener(PowerBoatsForgeClient::registerRenderers);
+		EntityRenderersEvent.RegisterLayerDefinitions.getBus(modBus).addListener(PowerBoatsForgeClient::registerLayers);
+		EntityRenderersEvent.RegisterRenderers.getBus(modBus).addListener(PowerBoatsForgeClient::registerRenderers);
 	}
 
 	private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
