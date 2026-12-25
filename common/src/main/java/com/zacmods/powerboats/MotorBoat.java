@@ -2,7 +2,6 @@ package com.zacmods.powerboats;
 
 import java.util.function.Supplier;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -18,8 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Runabout, hydroplane and water scooter: an open powerboat built on the vanilla boat. */
@@ -39,12 +38,12 @@ public class MotorBoat extends Boat implements PowerBoat {
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
-		builder.define(DATA_FUEL, 0);
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_FUEL, 0);
 	}
 
-	/** The powerboat item, not a wooden boat (on 1.20.6 vanilla picks the drop by wood type). */
+	/** The powerboat item, not a wooden boat (vanilla picks the drop by wood type). */
 	@Override
 	public Item getDropItem() {
 		return this.dropItem.get();
@@ -125,8 +124,10 @@ public class MotorBoat extends Boat implements PowerBoat {
 		this.kill();
 		if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			ItemStack stack = new ItemStack(dropItem);
-			stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
-			stack.set(PowerBoats.STORED_FUEL, new StoredFuel(this.getFuel(), this.spec.tankSize()));
+			if (this.hasCustomName()) {
+				stack.setHoverName(this.getCustomName());
+			}
+			new StoredFuel(this.getFuel(), this.spec.tankSize()).set(stack);
 			this.spawnAtLocation(stack);
 		}
 	}

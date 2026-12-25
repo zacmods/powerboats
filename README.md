@@ -1,4 +1,4 @@
-# Powerboats (NeoForge, Minecraft 1.20.6)
+# Powerboats (NeoForge, Minecraft 1.20.4)
 
 Fuel-powered boats for Minecraft: a runabout speedboat, a racing hydroplane, a water scooter and a cargo motorboat.
 By **ZacMods**. Published on CurseForge.
@@ -15,7 +15,7 @@ By **ZacMods**. Published on CurseForge.
    Click **Commit changes**.
 3. Open the **Actions** tab. A run called **build** starts automatically and takes about 5–10 minutes.
 4. When it shows a green check, open the run and scroll to **Artifacts** → download **powerboats-neoforge-jar**.
-   Unzip it: inside is `powerboats-neoforge-1.0.2+1.20.6.jar`. Upload it to CurseForge tagged as NeoForge.
+   Unzip it: inside is `powerboats-neoforge-1.0.2+1.20.4.jar`. Upload it to CurseForge tagged as NeoForge.
 
 If the Actions tab is empty, the `.github` folder didn't upload. Use **Add file → Create new file**, name it
 `.github/workflows/build.yml`, paste the contents of that file from this folder, and commit.
@@ -24,7 +24,7 @@ If the build fails (red X), open the run, click the failed **build** step, and c
 
 ## Requirements
 
-Minecraft 1.20.6 and Java 21, with NeoForge 20.6.115 or newer.
+Minecraft 1.20.4 and Java 17, with NeoForge 20.4.167 or newer.
 
 Install the jar on both the client and the server.
 
@@ -43,7 +43,7 @@ code is in `common/`; `neoforge/` only holds the few lines that hook it into Neo
     - `PowerBoatEngine.java`: thrust, drift, turning, fuel, sound, wake and fuel gauge
     - `client/`: rendering and the cruise control key (`BoatModels.java` is generated)
   - `src/main/resources/`: textures, sounds, recipes, language file
-- `neoforge/`: the NeoForge entry point and mod info file (`neoforge.mods.toml`)
+- `neoforge/`: the NeoForge entry point and mod info file (`mods.toml`)
 - `gradle.properties`: the mod version and the Minecraft/NeoForge versions, all in one place
 - `tools/`: Python scripts that generate the boat models and textures
   (`python3 tools/gen.py && python3 tools/icons.py`; they need Pillow and numpy).

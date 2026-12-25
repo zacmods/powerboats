@@ -57,7 +57,7 @@ processResources {
 			'java_version'                 : java_version
 	]
 
-	filesMatching(['META-INF/neoforge.mods.toml']) {
+	filesMatching(['META-INF/mods.toml']) {
 		expand expandProps
 	}
 

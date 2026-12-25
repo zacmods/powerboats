@@ -24,7 +24,7 @@
 		}
 	},
 	"result": {
-		"id": "powerboats:cargo_motorboat",
+		"item": "powerboats:cargo_motorboat",
 		"count": 1
 	}
 }

@@ -19,7 +19,7 @@ import org.joml.Quaternionf;
  * bubble columns), with the boat's own model and its own water mask (the invisible shape that
  * stops water rendering inside the boat), shaped to its cockpit.
  *
- * <p>On 1.20.6 the vanilla boat renderer picks its model and texture by wood type, so powerboats
+ * <p>On 1.20.4 the vanilla boat renderer picks its model and texture by wood type, so powerboats
  * need a renderer of their own.
  */
 public class PowerBoatRenderer extends EntityRenderer<Boat> {
@@ -55,7 +55,7 @@ public class PowerBoatRenderer extends EntityRenderer<Boat> {
 		// Tilt in bubble columns.
 		float bubble = boat.getBubbleAngle(partialTicks);
 		if (!Mth.equal(bubble, 0.0F)) {
-			poseStack.mulPose(new Quaternionf().setAngleAxis(bubble * Mth.DEG_TO_RAD, 1.0F, 0.0F, 1.0F));
+			poseStack.mulPose(new Quaternionf().setAngleAxis((float) Math.toRadians(bubble), 1.0F, 0.0F, 1.0F));
 		}
 
 		poseStack.scale(-1.0F, -1.0F, 1.0F);

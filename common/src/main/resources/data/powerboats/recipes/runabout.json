@@ -24,7 +24,7 @@
 		}
 	},
 	"result": {
-		"id": "powerboats:runabout",
+		"item": "powerboats:runabout",
 		"count": 1
 	}
 }

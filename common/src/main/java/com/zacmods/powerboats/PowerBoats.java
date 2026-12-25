@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -41,8 +40,6 @@ public final class PowerBoats {
 	public static final BoatSpec CARGO_SPEC = new BoatSpec(1, 0.65, 0.40, -0.20F, 0.40, 24000, 0.7F, 0.75F, 1.7);
 
 	public static SoundEvent ENGINE_SOUND;
-	/** Fuel kept on a powerboat item after its boat was broken. */
-	public static DataComponentType<StoredFuel> STORED_FUEL;
 
 	public static EntityType<MotorBoat> RUNABOUT;
 	public static EntityType<MotorBoat> HYDROPLANE;
@@ -79,11 +76,6 @@ public final class PowerBoats {
 		ResourceLocation engineId = id("engine");
 		ENGINE_SOUND = SoundEvent.createVariableRangeEvent(engineId);
 		registrar.register(engineId, ENGINE_SOUND);
-	}
-
-	public static void registerDataComponents(Registrar<DataComponentType<?>> registrar) {
-		STORED_FUEL = DataComponentType.<StoredFuel>builder().persistent(StoredFuel.CODEC).networkSynchronized(StoredFuel.STREAM_CODEC).build();
-		registrar.register(id("stored_fuel"), STORED_FUEL);
 	}
 
 	public static void registerEntityTypes(Registrar<EntityType<?>> registrar) {
@@ -140,7 +132,7 @@ public final class PowerBoats {
 	}
 
 	/**
-	 * @param vanillaName the vanilla boat this one saves like. On 1.20.6 the name given to
+	 * @param vanillaName the vanilla boat this one saves like. On 1.20.4 the name given to
 	 *                    {@code build} is only used to look the entity up in the data fixer, which
 	 *                    logs "No data fixer registered" as an error for any modded name. Powerboats
 	 *                    save the same data as the vanilla boat (plus fuel), so look that one up.
@@ -149,7 +141,6 @@ public final class PowerBoats {
 			Function<Supplier<Item>, EntityType.EntityFactory<T>> factory, DelayedItem dropItem, String vanillaName) {
 		EntityType<T> type = EntityType.Builder.of(factory.apply(dropItem), MobCategory.MISC)
 				.sized(1.375F, 0.5625F)
-				.eyeHeight(0.5625F)
 				.clientTrackingRange(10)
 				.build(new ResourceLocation(vanillaName).toString());
 		registrar.register(id(name), type);
