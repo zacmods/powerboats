@@ -13,7 +13,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 
 /**
  * Client-side parts shared by every loader: the cruise control key, what it does each tick,
@@ -38,10 +38,10 @@ public final class PowerBoatsClient {
 	}
 
 	/** One boat's model layer, water-mask layer and renderer. {@code id} is the boat's entity type id. */
-	public record BoatVisuals(ResourceLocation id, Supplier<EntityType<? extends Boat>> type, ModelLayerLocation modelLayer, Supplier<LayerDefinition> model,
+	public record BoatVisuals(ResourceLocation id, Supplier<EntityType<? extends AbstractBoat>> type, ModelLayerLocation modelLayer, Supplier<LayerDefinition> model,
 			ModelLayerLocation maskLayer, Supplier<LayerDefinition> mask) {
-		public EntityRendererProvider<Boat> renderer() {
-			return context -> new PowerBoatRenderer(context, this.id.getPath(), this.modelLayer, this.maskLayer);
+		public EntityRendererProvider<AbstractBoat> renderer() {
+			return context -> new PowerBoatRenderer(context, this.modelLayer, this.maskLayer);
 		}
 	}
 
@@ -54,7 +54,7 @@ public final class PowerBoatsClient {
 				visuals(() -> PowerBoats.CARGO_MOTORBOAT, "cargo_motorboat", BoatModels::cargoMotorboat, BoatModels::cargoMotorboatWaterMask));
 	}
 
-	private static BoatVisuals visuals(Supplier<EntityType<? extends Boat>> type, String name, Supplier<LayerDefinition> model, Supplier<LayerDefinition> mask) {
+	private static BoatVisuals visuals(Supplier<EntityType<? extends AbstractBoat>> type, String name, Supplier<LayerDefinition> model, Supplier<LayerDefinition> mask) {
 		return new BoatVisuals(PowerBoats.id(name), type,
 				new ModelLayerLocation(PowerBoats.id("boat/" + name), "main"), model,
 				new ModelLayerLocation(PowerBoats.id("boat/" + name), "water_mask"), mask);

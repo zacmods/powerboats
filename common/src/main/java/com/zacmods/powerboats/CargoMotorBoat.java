@@ -22,8 +22,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -36,14 +36,12 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	/** Two chests' worth of slots (a vanilla chest boat has 27). */
 	public static final int HOLD_SIZE = 54;
 
-	private final Supplier<Item> dropItem;
 	private final BoatSpec spec;
 	private final PowerBoatEngine engine;
 	private NonNullList<ItemStack> hold;
 
 	public CargoMotorBoat(EntityType<? extends ChestBoat> type, Level level, Supplier<Item> dropItem, BoatSpec spec) {
-		super(type, level);
-		this.dropItem = dropItem;
+		super(type, level, dropItem);
 		this.spec = spec;
 		this.engine = new PowerBoatEngine(this, this);
 		this.setFuel(spec.starterFuel());
@@ -53,12 +51,6 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_FUEL, 0);
-	}
-
-	/** The powerboat item, not a wooden boat (on 1.21.1 vanilla picks the drop by wood type). */
-	@Override
-	public Item getDropItem() {
-		return this.dropItem.get();
 	}
 
 	@Override
@@ -132,13 +124,13 @@ public class CargoMotorBoat extends ChestBoat implements PowerBoat {
 
 	/** Same as vanilla, but the dropped item keeps the boat's fuel. */
 	@Override
-	public void destroy(Item dropItem) {
-		this.kill();
-		if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+	public void destroy(ServerLevel level, Item dropItem) {
+		this.kill(level);
+		if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			ItemStack stack = new ItemStack(dropItem);
 			stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
 			stack.set(PowerBoats.STORED_FUEL, new StoredFuel(this.getFuel(), this.spec.tankSize()));
-			this.spawnAtLocation(stack);
+			this.spawnAtLocation(level, stack);
 		}
 	}
 

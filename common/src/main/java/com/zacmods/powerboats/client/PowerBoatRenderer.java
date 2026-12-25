@@ -1,76 +1,56 @@
 package com.zacmods.powerboats.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import net.minecraft.client.model.BoatModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.AbstractBoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.vehicle.Boat;
-import org.joml.Quaternionf;
 
 /**
- * Draws a powerboat the way vanilla draws boats (same placement, rocking when hit and tilt in
- * bubble columns), with the boat's own model and its own water mask (the invisible shape that
- * stops water rendering inside the boat), shaped to its cockpit.
+ * Same as the vanilla boat renderer, except that the water mask (the invisible shape that stops
+ * water rendering inside the boat) is the boat's own, shaped to its cockpit, instead of the
+ * vanilla rowboat's.
  *
- * <p>On 1.21.1 the vanilla boat renderer picks its model and texture by wood type, so powerboats
- * need a renderer of their own.
+ * <p>1.21.4 draws straight into render buffers; the submit step came in 1.21.9.
  */
-public class PowerBoatRenderer extends EntityRenderer<Boat> {
+public class PowerBoatRenderer extends AbstractBoatRenderer {
 	private final ResourceLocation texture;
-	private final PowerBoatModel model;
-	private final ModelPart waterMask;
+	private final EntityModel<BoatRenderState> model;
+	private final Model.Simple waterMask;
 
 	/**
-	 * @param name       the boat's name; picks the texture assets/powerboats/textures/entity/boat/NAME.png
-	 * @param modelLayer the boat model
+	 * @param modelLayer the boat model; its id also picks the texture:
+	 *                   powerboats:boat/NAME -> assets/powerboats/textures/entity/boat/NAME.png
 	 * @param maskLayer  the boat's water mask
 	 */
-	public PowerBoatRenderer(EntityRendererProvider.Context context, String name, ModelLayerLocation modelLayer, ModelLayerLocation maskLayer) {
+	public PowerBoatRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayer, ModelLayerLocation maskLayer) {
 		super(context);
-		this.shadowRadius = 0.8F;
-		this.texture = ResourceLocation.fromNamespaceAndPath("powerboats", "textures/entity/boat/" + name + ".png");
-		this.model = new PowerBoatModel(context.bakeLayer(modelLayer));
-		this.waterMask = context.bakeLayer(maskLayer);
+		this.texture = modelLayer.model().withPath(p -> "textures/entity/" + p + ".png");
+		this.model = new BoatModel(context.bakeLayer(modelLayer));
+		this.waterMask = new Model.Simple(context.bakeLayer(maskLayer), t -> RenderType.waterMask());
 	}
 
 	@Override
-	public void render(Boat boat, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light) {
-		poseStack.pushPose();
-		poseStack.translate(0.0F, 0.375F, 0.0F);
-		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
-
-		// Rock when hit.
-		float hurt = boat.getHurtTime() - partialTicks;
-		float damage = Math.max(boat.getDamage() - partialTicks, 0.0F);
-		if (hurt > 0.0F) {
-			poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 10.0F * boat.getHurtDir()));
-		}
-		// Tilt in bubble columns.
-		float bubble = boat.getBubbleAngle(partialTicks);
-		if (!Mth.equal(bubble, 0.0F)) {
-			poseStack.mulPose(new Quaternionf().setAngleAxis(bubble * Mth.DEG_TO_RAD, 1.0F, 0.0F, 1.0F));
-		}
-
-		poseStack.scale(-1.0F, -1.0F, 1.0F);
-		poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-		this.model.setupAnim(boat, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
-		this.model.renderToBuffer(poseStack, buffers.getBuffer(this.model.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY, -1);
-		if (!boat.isUnderWater()) {
-			this.waterMask.render(poseStack, buffers.getBuffer(RenderType.waterMask()), light, OverlayTexture.NO_OVERLAY);
-		}
-		poseStack.popPose();
-		super.render(boat, entityYaw, partialTicks, poseStack, buffers, light);
+	protected EntityModel<BoatRenderState> model() {
+		return this.model;
 	}
 
 	@Override
-	public ResourceLocation getTextureLocation(Boat boat) {
-		return this.texture;
+	protected RenderType renderType() {
+		return this.model.renderType(this.texture);
+	}
+
+	@Override
+	protected void renderTypeAdditions(BoatRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+		if (!state.isUnderWater) {
+			this.waterMask.renderToBuffer(poseStack, buffers.getBuffer(this.waterMask.renderType(this.texture)), light, OverlayTexture.NO_OVERLAY);
+		}
 	}
 }
