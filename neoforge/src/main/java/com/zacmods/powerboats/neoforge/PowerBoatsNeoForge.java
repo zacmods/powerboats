@@ -52,7 +52,7 @@ public class PowerBoatsNeoForge {
 	}
 
 	/**
-	 * Adds the stored-fuel line to a powerboat item's tooltip. NeoForge 21.11 has no registration
+	 * Adds the stored-fuel line to a powerboat item's tooltip. NeoForge 21.10 has no registration
 	 * event for a mod's own component tooltips, so add it once the tooltip is built.
 	 */
 	private static void addFuelTooltip(ItemTooltipEvent event) {
