@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -340,7 +341,7 @@ public final class PowerBoatEngine {
 					if (stack.isEmpty()) {
 						player.setItemInHand(hand, bucket);
 					} else {
-						player.getInventory().placeItemBackInInventory(bucket); // drops it if there's no room
+						player.getInventory().placeItemBackInInventory(bucket, Prediction.SERVER_ONLY); // drops it if there's no room
 					}
 				}
 			}
