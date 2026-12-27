@@ -334,8 +334,14 @@ public final class PowerBoatEngine {
 			if (!player.getAbilities().instabuild) {
 				stack.shrink(1);
 				if (lava) {
-					// Lava buckets don't stack, so the hand is always free for the empty bucket.
-					player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+					// Hand back the empty bucket without touching the rest of the stack: other mods
+					// (such as Chocolate Box) can make lava buckets stack.
+					ItemStack bucket = new ItemStack(Items.BUCKET);
+					if (stack.isEmpty()) {
+						player.setItemInHand(hand, bucket);
+					} else if (!player.getInventory().add(bucket)) {
+						player.drop(bucket, false);
+					}
 				}
 			}
 			this.boat.playSound(lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
