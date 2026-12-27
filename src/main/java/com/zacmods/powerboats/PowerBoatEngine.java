@@ -339,8 +339,8 @@ public final class PowerBoatEngine {
 					ItemStack bucket = new ItemStack(Items.BUCKET);
 					if (stack.isEmpty()) {
 						player.setItemInHand(hand, bucket);
-					} else if (!player.getInventory().add(bucket)) {
-						player.drop(bucket, false);
+					} else {
+						player.getInventory().placeItemBackInInventory(bucket); // drops it if there's no room
 					}
 				}
 			}
